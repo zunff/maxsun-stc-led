@@ -1,4 +1,4 @@
-# stc-led (Rust, v0.3.0)
+# stc-led (Rust, v0.3.1)
 
 Rust implementation of the Maxsun STC MCU ARGB controller for
 `MS-Challenger H610M-H V1 WIFI`.
@@ -74,6 +74,11 @@ adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
 
 - Pick a colour with the swatch, RGB sliders, Hex field, or presets, then
   click **应用颜色**. **关灯** sends black. **重新连接** re-opens the device.
+- v0.3.1 fixes tray events: tray-icon/muda deliver to the handler *or* the
+  receiver channel, never both. v0.3.0 installed handlers but read the channel,
+  so tray clicks and menu actions (including **退出**) were ignored. v0.3.1
+  queues the action in the handler and wakes `logic`; the actual tray left
+  click, right-click **退出**, and hidden-window exit were tested.
 - Closing the window hides it to the system tray; the LED controller keeps
   running. Use the tray menu's **退出** to quit.
 - Tray left click opens the page. The right-click menu has
@@ -88,6 +93,19 @@ adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
 - Log file: `%LOCALAPPDATA%\stc-led\gui.log` (startup, connection, power
   callbacks, reconnects). Startup logs on the test machine showed
   `power_notification=true; tray=true` and `connected; counts=64,64; fw=12`.
+- Last colour persistence (v0.3.1): every apply/preset/**关灯** writes
+  `%LOCALAPPDATA%\stc-led\state.txt`. Startup, reconnect and resume replay it.
+- Autostart (v0.3.1): the page checkbox writes
+  `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` value `stc-led` as
+  `"<exe>" --autostart`. `--autostart` starts hidden with only the tray icon,
+  loads `state.txt`, and replays it after the MCU connects. On this machine
+  autostart is enabled and the saved colour is `0000FF`.
+- Boot-time limit: BIOS/POST runs before Windows, the driver and any user-mode
+  app. The MCU resets to BIOS lighting each boot. The saved colour can only be
+  replayed after Windows logon (our Run-key start is earlier than the official
+  MaxsunSync2 logon task, which has a 30-second delay and `-autostart`). Keeping
+  the custom colour before Windows would require BIOS/UEFI or MCU firmware
+  persistence; neither was changed here.
 - The GUI uses the same safety boundary as the CLI: only LED transaction
   IOCTLs, probe and colour frames.
 

@@ -11,12 +11,13 @@ use stc_led::cli;
 use std::ffi::c_void;
 use std::fs::OpenOptions;
 use std::io::Write;
+use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
+use std::process::Command;
 use std::ptr;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
-use std::time::{Duration, Instant};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tray_icon::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
@@ -28,6 +29,10 @@ const TRAY_OFF: &str = "off";
 const TRAY_RECONNECT: &str = "reconnect";
 const TRAY_QUIT: &str = "quit";
 
+const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+const RUN_VALUE: &str = "stc-led";
+const CREATE_NO_WINDOW: u32 = 0x08000000;
+
 // ---- Windows suspend/resume notification ---------------------------------
 
 const DEVICE_NOTIFY_CALLBACK: u32 = 2;
@@ -38,14 +43,99 @@ const PBT_APMRESUMEAUTOMATIC: u32 = 0x0012;
 static RESUME_PENDING: AtomicBool = AtomicBool::new(false);
 static SUSPEND_PENDING: AtomicBool = AtomicBool::new(false);
 static UI_CTX: OnceLock<egui::Context> = OnceLock::new();
+static SHOW_PENDING: AtomicBool = AtomicBool::new(false);
+static OFF_PENDING: AtomicBool = AtomicBool::new(false);
+static RECONNECT_PENDING: AtomicBool = AtomicBool::new(false);
+static QUIT_PENDING: AtomicBool = AtomicBool::new(false);
 
-fn gui_log(message: &str) {
-    let Some(local_app_data) = std::env::var_os("LOCALAPPDATA") else {
+fn app_data_dir() -> Option<PathBuf> {
+    std::env::var_os("LOCALAPPDATA").map(|dir| PathBuf::from(dir).join("stc-led"))
+}
+
+fn state_path() -> Option<PathBuf> {
+    app_data_dir().map(|dir| dir.join("state.txt"))
+}
+
+fn load_saved_color() -> Option<u32> {
+    let text = std::fs::read_to_string(state_path()?).ok()?;
+    cli::parse_hex6(text.trim())
+}
+
+fn save_color(color: u32) {
+    let Some(path) = state_path() else {
         return;
     };
-    let path: PathBuf = PathBuf::from(local_app_data)
-        .join("stc-led")
-        .join("gui.log");
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Err(error) = std::fs::write(&path, format!("{color:06X}\n")) {
+        gui_log(&format!("state save failed: {error}"));
+    }
+}
+
+fn request_repaint() {
+    if let Some(ctx) = UI_CTX.get() {
+        ctx.request_repaint();
+    }
+}
+
+fn is_autostart_enabled() -> bool {
+    Command::new("reg.exe")
+        .args(["query", RUN_KEY, "/v", RUN_VALUE])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .map(|output| output.status.success())
+        .unwrap_or(false)
+}
+
+fn set_autostart(enabled: bool) -> Result<(), String> {
+    if enabled {
+        let exe = std::env::current_exe().map_err(|error| error.to_string())?;
+        let command = format!("\"{}\" --autostart", exe.display());
+        let output = Command::new("reg.exe")
+            .args([
+                "add", RUN_KEY, "/v", RUN_VALUE, "/t", "REG_SZ", "/d", &command, "/f",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map_err(|error| error.to_string())?;
+        if output.status.success() {
+            Ok(())
+        } else {
+            Err(String::from_utf8_lossy(&output.stderr).trim().to_string())
+        }
+    } else {
+        if !is_autostart_enabled() {
+            return Ok(());
+        }
+        let output = Command::new("reg.exe")
+            .args(["delete", RUN_KEY, "/v", RUN_VALUE, "/f"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map_err(|error| error.to_string())?;
+        if output.status.success() {
+            Ok(())
+        } else {
+            Err(String::from_utf8_lossy(&output.stderr).trim().to_string())
+        }
+    }
+}
+
+fn queue_menu_action(id: &str) {
+    match id {
+        TRAY_SHOW => SHOW_PENDING.store(true, Ordering::SeqCst),
+        TRAY_OFF => OFF_PENDING.store(true, Ordering::SeqCst),
+        TRAY_RECONNECT => RECONNECT_PENDING.store(true, Ordering::SeqCst),
+        TRAY_QUIT => QUIT_PENDING.store(true, Ordering::SeqCst),
+        _ => {}
+    }
+}
+
+fn gui_log(message: &str) {
+    let Some(dir) = app_data_dir() else {
+        return;
+    };
+    let path: PathBuf = dir.join("gui.log");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
@@ -154,6 +244,8 @@ struct StcApp {
     suspended: bool,
     quitting: bool,
     hidden: bool,
+    autostart_enabled: bool,
+    start_hidden: bool,
     tray: Option<TrayIcon>,
     icon_texture: egui::TextureHandle,
     _power: Option<PowerWatcher>,
@@ -182,30 +274,48 @@ impl StcApp {
             cc.egui_ctx
                 .load_texture("stc-led-icon", icon_image, egui::TextureOptions::LINEAR);
 
-        // Wake the eframe event loop when a tray/menu event arrives, including
-        // while the main window is hidden in the notification area.
-        TrayIconEvent::set_event_handler(Some(|_event| {
-            if let Some(ctx) = UI_CTX.get() {
-                ctx.request_repaint();
+        // Important: tray-icon/muda only deliver events to the handler OR the
+        // receiver channel, never both. We install handlers (so they wake the
+        // eframe event loop even while the window is hidden), therefore the
+        // handlers must also store the actions for `logic` to process.
+        TrayIconEvent::set_event_handler(Some(|event| {
+            match event {
+                TrayIconEvent::Click {
+                    button: MouseButton::Left,
+                    button_state: MouseButtonState::Up,
+                    ..
+                }
+                | TrayIconEvent::DoubleClick {
+                    button: MouseButton::Left,
+                    ..
+                } => SHOW_PENDING.store(true, Ordering::SeqCst),
+                _ => {}
             }
+            request_repaint();
         }));
-        MenuEvent::set_event_handler(Some(Arc::new(|_event| {
-            if let Some(ctx) = UI_CTX.get() {
-                ctx.request_repaint();
-            }
+        MenuEvent::set_event_handler(Some(Arc::new(|event| {
+            queue_menu_action(&event.id.0);
+            request_repaint();
         })));
 
         let tray = create_tray();
         let power = PowerWatcher::new();
+        let saved_color = load_saved_color();
+        let autostart_arg = std::env::args().any(|arg| arg == "--autostart");
+        let auto_start_enabled = is_autostart_enabled();
         gui_log(&format!(
-            "startup; power_notification={}; tray={}",
+            "startup; power_notification={}; tray={}; autostart_arg={}; autostart_enabled={}; saved_color={:?}",
             power.is_some(),
-            tray.is_some()
+            tray.is_some(),
+            autostart_arg,
+            auto_start_enabled,
+            saved_color
         ));
+        let initial_color = saved_color.unwrap_or(DEFAULT_COLOR);
         let rgb = [
-            ((DEFAULT_COLOR >> 16) & 0xff) as u8,
-            ((DEFAULT_COLOR >> 8) & 0xff) as u8,
-            (DEFAULT_COLOR & 0xff) as u8,
+            ((initial_color >> 16) & 0xff) as u8,
+            ((initial_color >> 8) & 0xff) as u8,
+            (initial_color & 0xff) as u8,
         ];
         let mut app = Self {
             device: None,
@@ -214,17 +324,22 @@ impl StcApp {
             connected: false,
             status: "正在连接…".to_string(),
             rgb,
-            hex_input: format!("{DEFAULT_COLOR:06X}"),
-            last_color: None,
+            hex_input: format!("{initial_color:06X}"),
+            last_color: saved_color,
             reconnect_at: None,
             next_health: Instant::now() + Duration::from_secs(5),
             suspended: false,
             quitting: false,
             hidden: false,
+            autostart_enabled: auto_start_enabled,
+            start_hidden: autostart_arg,
             tray,
             icon_texture,
             _power: power,
         };
+        if autostart_arg {
+            app.hide_window(&cc.egui_ctx);
+        }
         app.try_connect();
         app.schedule_next(&cc.egui_ctx, Instant::now());
         app
@@ -265,6 +380,7 @@ impl StcApp {
         cli::send_frame(device, &frame, false)?;
         self.last_color = Some(color);
         self.status = format!("已应用颜色 #{color:06X}");
+        gui_log(&format!("applied color #{color:06X}"));
         self.update_tray_tooltip();
         Ok(())
     }
@@ -272,6 +388,7 @@ impl StcApp {
     fn apply_requested(&mut self, color: u32) {
         self.set_color_ui_state(color);
         self.last_color = Some(color);
+        save_color(color);
         if !self.connected || self.device.is_none() {
             self.status = format!("设备未连接，重连后将应用 #{color:06X}");
             self.ensure_reconnect();
@@ -284,6 +401,24 @@ impl StcApp {
             self.connected = false;
             self.reconnect_at = Some(Instant::now() + Duration::from_secs(1));
             self.update_tray_tooltip();
+        }
+    }
+
+    fn set_autostart_from_ui(&mut self, enabled: bool) {
+        match set_autostart(enabled) {
+            Ok(()) => {
+                self.autostart_enabled = enabled;
+                self.status = if enabled {
+                    "已开启开机自启".to_string()
+                } else {
+                    "已关闭开机自启".to_string()
+                };
+                gui_log(&format!("autostart set to {enabled}"));
+            }
+            Err(error) => {
+                self.status = format!("设置开机自启失败：{error}");
+                gui_log(&format!("autostart set failed: {error}"));
+            }
         }
     }
 
@@ -404,9 +539,20 @@ impl StcApp {
     }
 
     fn quit(&mut self, ctx: &egui::Context) {
+        gui_log("quit requested");
         self.quitting = true;
         self.tray = None; // remove the notification-area icon immediately
+        self.device = None; // release the STC handle before exiting
         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        ctx.request_repaint();
+        // Closing a hidden winit window has historically been unreliable.
+        // A short watchdog makes "退出" deterministic without affecting the
+        // normal graceful eframe shutdown path.
+        std::thread::spawn(|| {
+            std::thread::sleep(Duration::from_millis(1200));
+            gui_log("quit watchdog: forcing process exit");
+            std::process::exit(0);
+        });
     }
 
     fn schedule_next(&self, ctx: &egui::Context, now: Instant) {
@@ -426,30 +572,19 @@ impl StcApp {
         }
     }
 
-    fn process_events(&mut self, ctx: &egui::Context) {
-        while let Ok(event) = TrayIconEvent::receiver().try_recv() {
-            match event {
-                TrayIconEvent::Click {
-                    button: MouseButton::Left,
-                    button_state: MouseButtonState::Up,
-                    ..
-                }
-                | TrayIconEvent::DoubleClick {
-                    button: MouseButton::Left,
-                    ..
-                } => self.show_window(ctx),
-                _ => {}
-            }
+    fn process_pending_actions(&mut self, ctx: &egui::Context) {
+        if QUIT_PENDING.swap(false, Ordering::SeqCst) {
+            self.quit(ctx);
+            return;
         }
-
-        while let Ok(event) = MenuEvent::receiver().try_recv() {
-            match event.id.0.as_str() {
-                TRAY_SHOW => self.show_window(ctx),
-                TRAY_OFF => self.apply_requested(0),
-                TRAY_RECONNECT => self.reconnect_now(),
-                TRAY_QUIT => self.quit(ctx),
-                _ => {}
-            }
+        if SHOW_PENDING.swap(false, Ordering::SeqCst) {
+            self.show_window(ctx);
+        }
+        if OFF_PENDING.swap(false, Ordering::SeqCst) {
+            self.apply_requested(0);
+        }
+        if RECONNECT_PENDING.swap(false, Ordering::SeqCst) {
+            self.reconnect_now();
         }
     }
 
@@ -686,9 +821,21 @@ impl StcApp {
                             .color(egui::Color32::from_gray(170)),
                         );
                         ui.add_space(6.0);
+                        let mut auto_start = self.autostart_enabled;
+                        if ui
+                            .checkbox(&mut auto_start, "开机自启（登录后自动恢复上次颜色）")
+                            .changed()
+                        {
+                            self.set_autostart_from_ui(auto_start);
+                        }
+                        ui.add_space(4.0);
                         ui.horizontal(|ui| {
                             if ui.button("重新连接").clicked() {
                                 self.reconnect_now();
+                            }
+                            if ui.button("退出").clicked() {
+                                let ctx = ui.ctx().clone();
+                                self.quit(&ctx);
                             }
                             ui.label(
                                 egui::RichText::new("关闭窗口会隐藏到托盘，灯控继续运行")
@@ -701,7 +848,7 @@ impl StcApp {
                 ui.add_space(10.0);
                 ui.label(
                     egui::RichText::new(
-                        "提示：睡眠唤醒后会自动重新打开设备、重新探测 MCU，并重放最后一次颜色。",
+                        "提示：睡眠唤醒、重新连接或登录后自启时，会自动重开设备、探测 MCU，并重放上次应用的颜色。",
                     )
                     .size(12.0)
                     .color(egui::Color32::from_gray(120)),
@@ -712,6 +859,11 @@ impl StcApp {
 
 impl eframe::App for StcApp {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if self.start_hidden {
+            self.start_hidden = false;
+            self.hide_window(ctx);
+        }
+
         // While hidden, egui keeps the input snapshot from the last visible
         // frame. Do not re-check close_requested then, or the window could
         // never be shown again from the tray.
@@ -727,7 +879,10 @@ impl eframe::App for StcApp {
             self.handle_resume();
         }
 
-        self.process_events(ctx);
+        self.process_pending_actions(ctx);
+        if self.quitting {
+            return;
+        }
 
         let now = Instant::now();
         if !self.suspended {
@@ -795,8 +950,8 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(APP_TITLE)
-            .with_inner_size([560.0, 620.0])
-            .with_min_inner_size([480.0, 540.0])
+            .with_inner_size([560.0, 690.0])
+            .with_min_inner_size([480.0, 600.0])
             .with_icon(Arc::new(icon_data)),
         centered: true,
         ..Default::default()
