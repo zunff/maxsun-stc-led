@@ -1,0 +1,9 @@
+﻿FUNC 1000-101d callers=[] calls=[]
+  REF 4100 string 'MXHM.dll'
+  REF 4107 iat 'KERNEL32.dll!LoadLibraryW'
+001000: sub      rsp, 0x28
+001004: lea      rcx, [rip + 0x36275]
+00100b: call     qword ptr [rip + 0x2d067]
+001011: mov      qword ptr [rip + 0x3f168], rax
+001018: add      rsp, 0x28
+00101c: ret      

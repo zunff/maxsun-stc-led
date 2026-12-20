@@ -1,0 +1,26 @@
+﻿FUNC cf00-cf5e callers=['cfd0', 'd0a0', 'd170', 'd2a0'] calls=['c760']
+  REF 53074 iat 'KERNEL32.dll!SetEvent'
+00cf00: mov      dword ptr [rsp + 0x18], r8d
+00cf05: mov      dword ptr [rsp + 0x10], edx
+00cf09: mov      qword ptr [rsp + 8], rcx
+00cf0e: sub      rsp, 0x38
+00cf12: cmp      dword ptr [rsp + 0x48], 0
+00cf17: jne      0x18000cf23
+00cf19: mov      eax, dword ptr [rsp + 0x48]
+00cf1d: mov      dword ptr [rsp + 0x20], eax
+00cf21: jmp      0x18000cf30
+00cf23: mov      ecx, dword ptr [rsp + 0x48]
+00cf27: call     0x18000c760
+00cf2c: mov      dword ptr [rsp + 0x20], eax
+00cf30: mov      eax, dword ptr [rsp + 0x20]
+00cf34: mov      rcx, qword ptr [rsp + 0x40]
+00cf39: mov      qword ptr [rcx], rax
+00cf3c: mov      eax, dword ptr [rsp + 0x50]
+00cf40: mov      rcx, qword ptr [rsp + 0x40]
+00cf45: mov      qword ptr [rcx + 8], rax
+00cf49: mov      rax, qword ptr [rsp + 0x40]
+00cf4e: mov      rcx, qword ptr [rax + 0x18]
+00cf52: call     qword ptr [rip + 0x21110]
+00cf58: nop      
+00cf59: add      rsp, 0x38
+00cf5d: ret      

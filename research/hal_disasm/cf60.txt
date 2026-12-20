@@ -1,0 +1,27 @@
+﻿FUNC cf60-cfcb callers=['cfd0', 'd0a0', 'd170', 'd2a0'] calls=['12220']
+  REF 53135 iat 'KERNEL32.dll!GetOverlappedResult'
+  REF 53155 iat 'KERNEL32.dll!GetLastError'
+00cf60: mov      qword ptr [rsp + 8], rcx
+00cf65: sub      rsp, 0x48
+00cf69: mov      rax, qword ptr [rip + 0x310d0]
+00cf70: xor      rax, rsp
+00cf73: mov      qword ptr [rsp + 0x30], rax
+00cf78: mov      r9d, 1
+00cf7e: lea      r8, [rsp + 0x28]
+00cf83: lea      rdx, [rip + 0x331ae]
+00cf8a: mov      rcx, qword ptr [rsp + 0x50]
+00cf8f: call     qword ptr [rip + 0x210eb]
+00cf95: test     eax, eax
+00cf97: je       0x18000cfa3
+00cf99: mov      dword ptr [rsp + 0x20], 0
+00cfa1: jmp      0x18000cfad
+00cfa3: call     qword ptr [rip + 0x210af]
+00cfa9: mov      dword ptr [rsp + 0x20], eax
+00cfad: mov      eax, dword ptr [rsp + 0x20]
+00cfb1: mov      dword ptr [rsp + 0x24], eax
+00cfb5: mov      eax, dword ptr [rsp + 0x24]
+00cfb9: mov      rcx, qword ptr [rsp + 0x30]
+00cfbe: xor      rcx, rsp
+00cfc1: call     0x180012220
+00cfc6: add      rsp, 0x48
+00cfca: ret      

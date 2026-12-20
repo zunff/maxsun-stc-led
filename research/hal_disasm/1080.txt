@@ -1,0 +1,57 @@
+﻿FUNC 1080-1198 callers=[] calls=['2020', '3550', 'ef70', 'f3d0', '12558', '12978']
+  REF 4264 string 'STC MCU MB LED EXTERNAL CONTROL MODE'
+001080: push     rsi
+001082: push     rdi
+001083: sub      rsp, 0x128
+00108a: mov      edx, 0x18
+00108f: lea      rcx, [rip + 0x3f11a]
+001096: call     0x180002020
+00109b: lea      rax, [rsp + 0x100]
+0010a3: mov      qword ptr [rsp + 0x68], rax
+0010a8: lea      rdx, [rip + 0x36201]
+0010af: mov      rcx, qword ptr [rsp + 0x68]
+0010b4: call     0x180003550
+0010b9: mov      qword ptr [rsp + 0x70], rax
+0010be: mov      qword ptr [rsp + 0x50], 0
+0010c7: mov      qword ptr [rsp + 0x48], 0
+0010d0: mov      qword ptr [rsp + 0x40], 0
+0010d9: mov      qword ptr [rsp + 0x38], 0
+0010e2: mov      byte ptr [rsp + 0x30], 0
+0010e7: mov      byte ptr [rsp + 0x28], 0
+0010ec: mov      byte ptr [rsp + 0x20], 1
+0010f1: mov      r9b, 1
+0010f4: xor      r8d, r8d
+0010f7: mov      rdx, qword ptr [rsp + 0x70]
+0010fc: lea      rcx, [rsp + 0xa0]
+001104: call     0x18000ef70
+001109: nop      
+00110a: lea      rax, [rsp + 0xf8]
+001112: mov      r8, rax
+001115: lea      rdx, [rsp + 0xa0]
+00111d: lea      rcx, [rsp + 0x90]
+001125: call     0x18000f250
+00112a: lea      rcx, [rsp + 0x80]
+001132: mov      rdi, rcx
+001135: mov      rsi, rax
+001138: mov      ecx, 0x10
+00113d: rep movsb byte ptr [rdi], byte ptr [rsi]
+00113f: lea      rcx, [rsp + 0x60]
+001144: call     0x1800016b0
+001149: mov      r8, rax
+00114c: lea      rdx, [rsp + 0x80]
+001154: lea      rcx, [rip + 0x3f055]
+00115b: call     0x18000f3d0
+001160: nop      
+001161: lea      r9, [rip + 0xbb38]
+001168: mov      r8d, 1
+00116e: mov      edx, 0x58
+001173: lea      rcx, [rsp + 0xa0]
+00117b: call     0x180012558
+001180: nop      
+001181: lea      rcx, [rip + 0x2c828]
+001188: call     0x180012978
+00118d: nop      
+00118e: add      rsp, 0x128
+001195: pop      rdi
+001196: pop      rsi
+001197: ret      

@@ -1,0 +1,10 @@
+﻿FUNC ebf0-ec0e callers=['da80', 'e710', 'ea30', 'eaa0'] calls=[]
+  REF 60418 iat 'KERNEL32.dll!ReleaseMutex'
+00ebf0: mov      qword ptr [rsp + 8], rcx
+00ebf5: sub      rsp, 0x28
+00ebf9: mov      rax, qword ptr [rsp + 0x30]
+00ebfe: mov      rcx, qword ptr [rax + 0x20]
+00ec02: call     qword ptr [rip + 0x1f468]
+00ec08: nop      
+00ec09: add      rsp, 0x28
+00ec0d: ret      

@@ -1,0 +1,15 @@
+﻿FUNC eec0-eefc callers=['da80'] calls=['3550']
+  REF 61142 string 'STC MCU MOTHERBOARD LED'
+00eec0: mov      qword ptr [rsp + 0x10], rdx
+00eec5: mov      qword ptr [rsp + 8], rcx
+00eeca: sub      rsp, 0x38
+00eece: mov      dword ptr [rsp + 0x20], 0
+00eed6: lea      rdx, [rip + 0x28eab]
+00eedd: mov      rcx, qword ptr [rsp + 0x48]
+00eee2: call     0x180003550
+00eee7: mov      eax, dword ptr [rsp + 0x20]
+00eeeb: or       eax, 1
+00eeee: mov      dword ptr [rsp + 0x20], eax
+00eef2: mov      rax, qword ptr [rsp + 0x48]
+00eef7: add      rsp, 0x38
+00eefb: ret      

@@ -1,0 +1,6 @@
+/rust/target/
+/dist/
+/logs/
+/official/
+*.obj
+*.pdb

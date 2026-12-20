@@ -1,0 +1,112 @@
+﻿FUNC d7f0-d9c2 callers=[] calls=['2020', 'c690', 'd9d0', 'eaa0', 'f220', 'f4d0', 'f550', '11920', '12248']
+  REF 55333 string '[StcMcuMBLight - CreateLedDevice]: InitializeWmi Failed: %d'
+  REF 55360 string 'Maxsun'
+  REF 55386 string 'MaxSun'
+  REF 55412 string 'MAXSUN'
+  REF 55438 string 'maxsun'
+  REF 55464 string 'ZYTRA'
+  REF 55726 string '[StcMcuMBLight - CreateLedDevice]: This MotherBoard is not supproted'
+00d7f0: mov      qword ptr [rsp + 0x10], rdx
+00d7f5: mov      qword ptr [rsp + 8], rcx
+00d7fa: sub      rsp, 0x78
+00d7fe: movzx    eax, byte ptr [rip + 0x32977]
+00d805: cmp      eax, 1
+00d808: je       0x18000d840
+00d80a: lea      rcx, [rip + 0x3297f]
+00d811: call     0x180011920
+00d816: mov      dword ptr [rsp + 0x20], eax
+00d81a: cmp      dword ptr [rsp + 0x20], 0
+00d81f: jge      0x18000d839
+00d821: mov      edx, dword ptr [rsp + 0x20]
+00d825: lea      rcx, [rip + 0x29f2c]
+00d82c: call     0x18000c690
+00d831: nop      
+00d832: jmp      0x18000d9bb
+00d837: jmp      0x18000d840
+00d839: mov      byte ptr [rip + 0x3293c], 1
+00d840: lea      rdx, [rip + 0x29f51]
+00d847: lea      rcx, [rip + 0x32942]
+00d84e: call     0x18000f220
+00d853: movzx    eax, al
+00d856: test     eax, eax
+00d858: jne      0x18000d8d3
+00d85a: lea      rdx, [rip + 0x29f47]
+00d861: lea      rcx, [rip + 0x32928]
+00d868: call     0x18000f220
+00d86d: movzx    eax, al
+00d870: test     eax, eax
+00d872: jne      0x18000d8d3
+00d874: lea      rdx, [rip + 0x29f3d]
+00d87b: lea      rcx, [rip + 0x3290e]
+00d882: call     0x18000f220
+00d887: movzx    eax, al
+00d88a: test     eax, eax
+00d88c: jne      0x18000d8d3
+00d88e: lea      rdx, [rip + 0x29f33]
+00d895: lea      rcx, [rip + 0x328f4]
+00d89c: call     0x18000f220
+00d8a1: movzx    eax, al
+00d8a4: test     eax, eax
+00d8a6: jne      0x18000d8d3
+00d8a8: lea      rdx, [rip + 0x29f29]
+00d8af: lea      rcx, [rip + 0x328da]
+00d8b6: call     0x18000f220
+00d8bb: movzx    eax, al
+00d8be: test     eax, eax
+00d8c0: jne      0x18000d8d3
+00d8c2: call     qword ptr [rip + 0x328c0]
+00d8c8: movzx    eax, al
+00d8cb: test     eax, eax
+00d8cd: je       0x18000d9ae
+00d8d3: mov      ecx, 8
+00d8d8: call     0x180012248
+00d8dd: mov      qword ptr [rsp + 0x48], rax
+00d8e2: mov      rax, qword ptr [rsp + 0x48]
+00d8e7: mov      qword ptr [rsp + 0x58], rax
+00d8ec: mov      rcx, qword ptr [rsp + 0x88]
+00d8f4: call     0x18000f4d0
+00d8f9: nop      
+00d8fa: mov      qword ptr [rsp + 0x28], 0
+00d903: jmp      0x18000d912
+00d905: mov      rax, qword ptr [rsp + 0x28]
+00d90a: inc      rax
+00d90d: mov      qword ptr [rsp + 0x28], rax
+00d912: cmp      qword ptr [rsp + 0x28], 1
+00d918: jae      0x18000d9ac
+00d91e: mov      ecx, 0x30
+00d923: call     0x180012248
+00d928: mov      qword ptr [rsp + 0x30], rax
+00d92d: cmp      qword ptr [rsp + 0x30], 0
+00d933: je       0x18000d955
+00d935: mov      edx, 0x30
+00d93a: mov      rcx, qword ptr [rsp + 0x30]
+00d93f: call     0x180002020
+00d944: mov      rcx, qword ptr [rsp + 0x30]
+00d949: call     0x18000d9d0
+00d94e: mov      qword ptr [rsp + 0x38], rax
+00d953: jmp      0x18000d95e
+00d955: mov      qword ptr [rsp + 0x38], 0
+00d95e: mov      rax, qword ptr [rsp + 0x38]
+00d963: mov      qword ptr [rsp + 0x50], rax
+00d968: mov      rax, qword ptr [rsp + 0x50]
+00d96d: mov      qword ptr [rsp + 0x40], rax
+00d972: mov      r8d, dword ptr [rsp + 0x28]
+00d977: mov      rdx, qword ptr [rsp + 0x58]
+00d97c: mov      rcx, qword ptr [rsp + 0x40]
+00d981: call     0x18000eaa0
+00d986: test     eax, eax
+00d988: jne      0x18000d9a7
+00d98a: mov      rax, qword ptr [rsp + 0x40]
+00d98f: mov      qword ptr [rsp + 0x60], rax
+00d994: lea      rdx, [rsp + 0x60]
+00d999: mov      rcx, qword ptr [rsp + 0x88]
+00d9a1: call     0x18000f550
+00d9a6: nop      
+00d9a7: jmp      0x18000d905
+00d9ac: jmp      0x18000d9bb
+00d9ae: lea      rcx, [rip + 0x29e3b]
+00d9b5: call     0x18000c690
+00d9ba: nop      
+00d9bb: xor      eax, eax
+00d9bd: add      rsp, 0x78
+00d9c1: ret      

@@ -1,0 +1,76 @@
+﻿FUNC d170-d29e callers=['d400', 'e710'] calls=['c690', 'cf00', 'cf60']
+  REF 53640 iat 'KERNEL32.dll!CreateEventW'
+  REF 53663 iat 'KERNEL32.dll!GetLastError'
+  REF 53671 string '[StcMcuMBLight - OpenPeripheralDevice]: Error creating event - %u'
+  REF 53750 iat 'KERNEL32.dll!DeviceIoControl'
+  REF 53761 iat 'KERNEL32.dll!GetLastError'
+  REF 53799 iat 'KERNEL32.dll!GetLastError'
+  REF 53860 iat 'KERNEL32.dll!CloseHandle'
+  REF 53872 string '[StcMcuMBLight - OpenPeripheralDevice]: SendCommand failed, Status = %d'
+00d170: mov      qword ptr [rsp + 8], rcx
+00d175: push     rsi
+00d176: push     rdi
+00d177: sub      rsp, 0x78
+00d17b: xor      r9d, r9d
+00d17e: xor      r8d, r8d
+00d181: mov      edx, 1
+00d186: xor      ecx, ecx
+00d188: call     qword ptr [rip + 0x20eba]
+00d18e: mov      qword ptr [rip + 0x32fbb], rax
+00d195: cmp      qword ptr [rip + 0x32fb3], 0
+00d19d: jne      0x18000d1ba
+00d19f: call     qword ptr [rip + 0x20eb3]
+00d1a5: mov      edx, eax
+00d1a7: lea      rcx, [rip + 0x2a242]
+00d1ae: call     0x18000c690
+00d1b3: xor      al, al
+00d1b5: jmp      0x18000d297
+00d1ba: lea      rax, [rip + 0x32f77]
+00d1c1: mov      qword ptr [rsp + 0x38], rax
+00d1c6: lea      rax, [rip + 0x32f5b]
+00d1cd: mov      qword ptr [rsp + 0x30], rax
+00d1d2: mov      dword ptr [rsp + 0x28], 0
+00d1da: mov      qword ptr [rsp + 0x20], 0
+00d1e3: xor      r9d, r9d
+00d1e6: xor      r8d, r8d
+00d1e9: mov      edx, 0x4001c00
+00d1ee: mov      rcx, qword ptr [rsp + 0x90]
+00d1f6: call     qword ptr [rip + 0x20eb4]
+00d1fc: cmp      eax, 1
+00d1ff: je       0x18000d20e
+00d201: call     qword ptr [rip + 0x20e51]
+00d207: cmp      eax, 0x3e5
+00d20c: je       0x18000d241
+00d20e: lea      rax, [rsp + 0x50]
+00d213: lea      rcx, [rip + 0x32f1e]
+00d21a: mov      rdi, rax
+00d21d: mov      rsi, rcx
+00d220: mov      ecx, 0x20
+00d225: rep movsb byte ptr [rdi], byte ptr [rsi]
+00d227: call     qword ptr [rip + 0x20e2b]
+00d22d: mov      r8d, dword ptr [rip + 0x32ef4]
+00d234: mov      edx, eax
+00d236: lea      rcx, [rsp + 0x50]
+00d23b: call     0x18000cf00
+00d240: nop      
+00d241: mov      rcx, qword ptr [rsp + 0x90]
+00d249: call     0x18000cf60
+00d24e: mov      dword ptr [rip + 0x32edc], eax
+00d254: cmp      dword ptr [rip + 0x32ed5], 0
+00d25b: je       0x18000d27d
+00d25d: mov      rcx, qword ptr [rip + 0x32eec]
+00d264: call     qword ptr [rip + 0x20e6e]
+00d26a: mov      edx, dword ptr [rip + 0x32ec0]
+00d270: lea      rcx, [rip + 0x2a1c9]
+00d277: call     0x18000c690
+00d27c: nop      
+00d27d: cmp      dword ptr [rip + 0x32eac], 0
+00d284: je       0x18000d28d
+00d286: mov      byte ptr [rsp + 0x40], 1
+00d28b: jmp      0x18000d292
+00d28d: mov      byte ptr [rsp + 0x40], 0
+00d292: movzx    eax, byte ptr [rsp + 0x40]
+00d297: add      rsp, 0x78
+00d29b: pop      rdi
+00d29c: pop      rsi
+00d29d: ret      

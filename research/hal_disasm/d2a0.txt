@@ -1,0 +1,57 @@
+﻿FUNC d2a0-d386 callers=['d400', 'e710'] calls=['c690', 'cf00', 'cf60']
+  REF 53991 iat 'KERNEL32.dll!DeviceIoControl'
+  REF 54002 iat 'KERNEL32.dll!GetLastError'
+  REF 54040 iat 'KERNEL32.dll!GetLastError'
+  REF 54100 string '[StcMcuMBLight - ClosePeripheralDevice]: SendCommand failed, Status = %d'
+  REF 54130 iat 'KERNEL32.dll!CloseHandle'
+00d2a0: mov      qword ptr [rsp + 8], rcx
+00d2a5: push     rsi
+00d2a6: push     rdi
+00d2a7: sub      rsp, 0x68
+00d2ab: lea      rax, [rip + 0x32e86]
+00d2b2: mov      qword ptr [rsp + 0x38], rax
+00d2b7: lea      rax, [rip + 0x32e6a]
+00d2be: mov      qword ptr [rsp + 0x30], rax
+00d2c3: mov      dword ptr [rsp + 0x28], 0
+00d2cb: mov      qword ptr [rsp + 0x20], 0
+00d2d4: xor      r9d, r9d
+00d2d7: xor      r8d, r8d
+00d2da: mov      edx, 0x4001c04
+00d2df: mov      rcx, qword ptr [rsp + 0x80]
+00d2e7: call     qword ptr [rip + 0x20dc3]
+00d2ed: cmp      eax, 1
+00d2f0: je       0x18000d2ff
+00d2f2: call     qword ptr [rip + 0x20d60]
+00d2f8: cmp      eax, 0x3e5
+00d2fd: je       0x18000d332
+00d2ff: lea      rax, [rsp + 0x40]
+00d304: lea      rcx, [rip + 0x32e2d]
+00d30b: mov      rdi, rax
+00d30e: mov      rsi, rcx
+00d311: mov      ecx, 0x20
+00d316: rep movsb byte ptr [rdi], byte ptr [rsi]
+00d318: call     qword ptr [rip + 0x20d3a]
+00d31e: mov      r8d, dword ptr [rip + 0x32e03]
+00d325: mov      edx, eax
+00d327: lea      rcx, [rsp + 0x40]
+00d32c: call     0x18000cf00
+00d331: nop      
+00d332: mov      rcx, qword ptr [rsp + 0x80]
+00d33a: call     0x18000cf60
+00d33f: mov      dword ptr [rip + 0x32deb], eax
+00d345: cmp      dword ptr [rip + 0x32de4], 0
+00d34c: je       0x18000d361
+00d34e: mov      edx, dword ptr [rip + 0x32ddc]
+00d354: lea      rcx, [rip + 0x2a135]
+00d35b: call     0x18000c690
+00d360: nop      
+00d361: cmp      qword ptr [rip + 0x32de7], 0
+00d369: je       0x18000d379
+00d36b: mov      rcx, qword ptr [rip + 0x32dde]
+00d372: call     qword ptr [rip + 0x20d60]
+00d378: nop      
+00d379: mov      eax, dword ptr [rip + 0x32db1]
+00d37f: add      rsp, 0x68
+00d383: pop      rdi
+00d384: pop      rsi
+00d385: ret      

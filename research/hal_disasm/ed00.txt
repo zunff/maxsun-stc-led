@@ -1,0 +1,48 @@
+﻿FUNC ed00-eddd callers=['e710'] calls=['3d40', 'cca0', 'ede0', 'f280', 'f2f0', '12220']
+00ed00: mov      dword ptr [rsp + 0x10], edx
+00ed04: mov      qword ptr [rsp + 8], rcx
+00ed09: sub      rsp, 0xc8
+00ed10: mov      rax, qword ptr [rip + 0x2f329]
+00ed17: xor      rax, rsp
+00ed1a: mov      qword ptr [rsp + 0xb0], rax
+00ed22: mov      qword ptr [rsp + 0x38], 0
+00ed2b: lea      rax, [rip + 0x3147e]
+00ed32: mov      qword ptr [rsp + 0x28], rax
+00ed37: mov      rcx, qword ptr [rsp + 0x28]
+00ed3c: call     0x180003d40
+00ed41: mov      qword ptr [rsp + 0x20], rax
+00ed46: mov      rcx, qword ptr [rsp + 0x28]
+00ed4b: call     0x18000f2f0
+00ed50: mov      qword ptr [rsp + 0x30], rax
+00ed55: jmp      0x18000ed65
+00ed57: mov      rax, qword ptr [rsp + 0x20]
+00ed5c: add      rax, 0x58
+00ed60: mov      qword ptr [rsp + 0x20], rax
+00ed65: mov      rax, qword ptr [rsp + 0x30]
+00ed6a: cmp      qword ptr [rsp + 0x20], rax
+00ed6f: je       0x18000edc3
+00ed71: mov      rdx, qword ptr [rsp + 0x20]
+00ed76: lea      rcx, [rsp + 0x50]
+00ed7b: call     0x18000ede0
+00ed80: nop      
+00ed81: mov      eax, dword ptr [rsp + 0xd8]
+00ed88: cmp      qword ptr [rsp + 0x70], rax
+00ed8d: jne      0x18000edb6
+00ed8f: mov      rdx, qword ptr [rsp + 0x38]
+00ed94: lea      rcx, [rip + 0x31415]
+00ed9b: call     0x18000f280
+00eda0: mov      qword ptr [rsp + 0x40], rax
+00eda5: lea      rcx, [rsp + 0x50]
+00edaa: call     0x18000cca0
+00edaf: mov      rax, qword ptr [rsp + 0x40]
+00edb4: jmp      0x18000edc5
+00edb6: lea      rcx, [rsp + 0x50]
+00edbb: call     0x18000cca0
+00edc0: nop      
+00edc1: jmp      0x18000ed57
+00edc3: xor      eax, eax
+00edc5: mov      rcx, qword ptr [rsp + 0xb0]
+00edcd: xor      rcx, rsp
+00edd0: call     0x180012220
+00edd5: add      rsp, 0xc8
+00eddc: ret      

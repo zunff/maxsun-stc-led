@@ -1,0 +1,25 @@
+﻿FUNC cd30-cd89 callers=['cd90', 'da80', 'eaa0'] calls=[]
+00cd30: mov      dword ptr [rsp + 0x10], edx
+00cd34: mov      qword ptr [rsp + 8], rcx
+00cd39: sub      rsp, 0x38
+00cd3d: cmp      qword ptr [rsp + 0x40], 0
+00cd43: je       0x18000cd84
+00cd45: mov      dword ptr [rsp + 0x20], 0
+00cd4d: jmp      0x18000cd59
+00cd4f: mov      eax, dword ptr [rsp + 0x20]
+00cd53: inc      eax
+00cd55: mov      dword ptr [rsp + 0x20], eax
+00cd59: mov      eax, dword ptr [rsp + 0x48]
+00cd5d: cmp      dword ptr [rsp + 0x20], eax
+00cd61: jge      0x18000cd79
+00cd63: movsxd   rax, dword ptr [rsp + 0x20]
+00cd68: mov      rcx, qword ptr [rsp + 0x40]
+00cd6d: mov      rcx, qword ptr [rcx + rax*8]
+00cd71: call     0x18001f050
+00cd76: nop      
+00cd77: jmp      0x18000cd4f
+00cd79: mov      rcx, qword ptr [rsp + 0x40]
+00cd7e: call     0x18001f050
+00cd83: nop      
+00cd84: add      rsp, 0x38
+00cd88: ret      

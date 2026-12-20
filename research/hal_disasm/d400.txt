@@ -1,0 +1,216 @@
+﻿FUNC d400-d7be callers=['eaa0'] calls=['c690', 'ccc0', 'cfd0', 'd0a0', 'd170', 'd2a0', 'f1e0', '12220', '123c0', '1e738']
+  REF 54344 string '[StcMcuMBLight - checkI2cStcMcuExist]: OpenPeripheralDevice %d'
+  REF 54413 string '[StcMcuMBLight - checkI2cStcMcuExist]: writeBuffer Initiate Failed'
+  REF 54500 string '[StcMcuMBLight - checkI2cStcMcuExist]: WriteDevice %d'
+  REF 54528 iat 'KERNEL32.dll!Sleep'
+  REF 54580 string '[StcMcuMBLight - checkI2cStcMcuExist]: readBuffer Initiate Failed'
+  REF 54647 string '[StcMcuMBLight - checkI2cStcMcuExist]: ReadDevice %d'
+  REF 54700 string '[StcMcuMBLight - checkI2cStcMcuExist]: ClosePeripheralDevice %d'
+  REF 55149 string '[StcMcuMBLight - checkI2cStcMcuExist]: delete writeBuffer failed'
+  REF 55195 string '[StcMcuMBLight - checkI2cStcMcuExist]: delete readBuffer failed'
+00d400: sub      rsp, 0x68
+00d404: mov      rax, qword ptr [rip + 0x30c35]
+00d40b: xor      rax, rsp
+00d40e: mov      qword ptr [rsp + 0x58], rax
+00d413: mov      dword ptr [rsp + 0x28], 0
+00d41b: mov      qword ptr [rsp + 0x38], 0
+00d424: mov      rcx, qword ptr [rip + 0x32d45]
+00d42b: call     0x18000d170
+00d430: movzx    eax, al
+00d433: test     eax, eax
+00d435: je       0x18000d45f
+00d437: mov      rcx, qword ptr [rip + 0x32d32]
+00d43e: call     0x18000d170
+00d443: movzx    eax, al
+00d446: mov      edx, eax
+00d448: lea      rcx, [rip + 0x2a0d1]
+00d44f: call     0x18000c690
+00d454: nop      
+00d455: jmp      0x18000d74c
+00d45a: jmp      0x18000d74c
+00d45f: mov      dword ptr [rsp + 0x20], 1
+00d467: mov      eax, dword ptr [rsp + 0x20]
+00d46b: mov      ecx, eax
+00d46d: call     0x180012284
+00d472: mov      qword ptr [rsp + 0x40], rax
+00d477: mov      rax, qword ptr [rsp + 0x40]
+00d47c: mov      qword ptr [rip + 0x32ce5], rax
+00d483: cmp      qword ptr [rip + 0x32cdd], 0
+00d48b: jne      0x18000d4a4
+00d48d: lea      rcx, [rip + 0x2a0dc]
+00d494: call     0x18000c690
+00d499: nop      
+00d49a: jmp      0x18000d74c
+00d49f: jmp      0x18000d74c
+00d4a4: mov      eax, 1
+00d4a9: imul     rax, rax, 0
+00d4ad: mov      rcx, qword ptr [rip + 0x32cb4]
+00d4b4: mov      byte ptr [rcx + rax], 0
+00d4b8: mov      r8, qword ptr [rip + 0x32ca9]
+00d4bf: mov      edx, dword ptr [rsp + 0x20]
+00d4c3: mov      rcx, qword ptr [rip + 0x32ca6]
+00d4ca: call     0x18000cfd0
+00d4cf: mov      dword ptr [rip + 0x32c5b], eax
+00d4d5: cmp      dword ptr [rip + 0x32c54], 0
+00d4dc: je       0x18000d4fb
+00d4de: mov      edx, dword ptr [rip + 0x32c4c]
+00d4e4: lea      rcx, [rip + 0x2a0cd]
+00d4eb: call     0x18000c690
+00d4f0: nop      
+00d4f1: jmp      0x18000d74c
+00d4f6: jmp      0x18000d74c
+00d4fb: mov      ecx, 0x64
+00d500: call     qword ptr [rip + 0x20b4a]
+00d506: mov      dword ptr [rsp + 0x24], 0x40
+00d50e: mov      eax, dword ptr [rsp + 0x24]
+00d512: mov      ecx, eax
+00d514: call     0x180012284
+00d519: mov      qword ptr [rsp + 0x48], rax
+00d51e: mov      rax, qword ptr [rsp + 0x48]
+00d523: mov      qword ptr [rip + 0x32c36], rax
+00d52a: cmp      qword ptr [rip + 0x32c2e], 0
+00d532: jne      0x18000d54b
+00d534: lea      rcx, [rip + 0x2a0b5]
+00d53b: call     0x18000c690
+00d540: nop      
+00d541: jmp      0x18000d74c
+00d546: jmp      0x18000d74c
+00d54b: mov      r8, qword ptr [rip + 0x32c0e]
+00d552: mov      edx, dword ptr [rsp + 0x24]
+00d556: mov      rcx, qword ptr [rip + 0x32c13]
+00d55d: call     0x18000d0a0
+00d562: mov      dword ptr [rip + 0x32bc8], eax
+00d568: cmp      dword ptr [rip + 0x32bc1], 0
+00d56f: je       0x18000d58e
+00d571: mov      edx, dword ptr [rip + 0x32bb9]
+00d577: lea      rcx, [rip + 0x2a0ba]
+00d57e: call     0x18000c690
+00d583: nop      
+00d584: jmp      0x18000d74c
+00d589: jmp      0x18000d74c
+00d58e: mov      rcx, qword ptr [rip + 0x32bdb]
+00d595: call     0x18000d2a0
+00d59a: test     eax, eax
+00d59c: je       0x18000d5c3
+00d59e: mov      rcx, qword ptr [rip + 0x32bcb]
+00d5a5: call     0x18000d2a0
+00d5aa: mov      edx, eax
+00d5ac: lea      rcx, [rip + 0x2a0bd]
+00d5b3: call     0x18000c690
+00d5b8: nop      
+00d5b9: jmp      0x18000d74c
+00d5be: jmp      0x18000d74c
+00d5c3: mov      eax, 1
+00d5c8: imul     rax, rax, 0
+00d5cc: mov      rcx, qword ptr [rip + 0x32b8d]
+00d5d3: movzx    eax, byte ptr [rcx + rax]
+00d5d7: cmp      eax, 0x49
+00d5da: jne      0x18000d74c
+00d5e0: mov      eax, 1
+00d5e5: imul     rax, rax, 1
+00d5e9: mov      rcx, qword ptr [rip + 0x32b70]
+00d5f0: movzx    eax, byte ptr [rcx + rax]
+00d5f4: cmp      eax, 0x53
+00d5f7: jne      0x18000d74c
+00d5fd: mov      eax, 1
+00d602: imul     rax, rax, 2
+00d606: mov      rcx, qword ptr [rip + 0x32b53]
+00d60d: movzx    eax, byte ptr [rcx + rax]
+00d611: cmp      eax, 0x4b
+00d614: jne      0x18000d74c
+00d61a: mov      eax, 1
+00d61f: imul     rax, rax, 0xd
+00d623: mov      rcx, qword ptr [rip + 0x32b36]
+00d62a: movzx    eax, byte ptr [rcx + rax]
+00d62e: cmp      eax, 0x41
+00d631: jne      0x18000d74c
+00d637: mov      eax, 1
+00d63c: imul     rax, rax, 0xe
+00d640: mov      rcx, qword ptr [rip + 0x32b19]
+00d647: movzx    eax, byte ptr [rcx + rax]
+00d64b: cmp      eax, 0x50
+00d64e: jne      0x18000d74c
+00d654: mov      rax, qword ptr [rip + 0x32b05]
+00d65b: add      rax, 9
+00d65f: mov      r8d, 4
+00d665: mov      rdx, rax
+00d668: lea      rcx, [rsp + 0x50]
+00d66d: call     0x18000f1e0
+00d672: nop      
+00d673: mov      eax, 1
+00d678: imul     rax, rax, 4
+00d67c: mov      qword ptr [rsp + 0x30], rax
+00d681: cmp      qword ptr [rsp + 0x30], 5
+00d687: jae      0x18000d68b
+00d689: jmp      0x18000d691
+00d68b: call     0x1800123c0
+00d690: nop      
+00d691: mov      rax, qword ptr [rsp + 0x30]
+00d696: mov      byte ptr [rsp + rax + 0x50], 0
+00d69b: lea      rcx, [rsp + 0x50]
+00d6a0: call     0x18001e738
+00d6a5: cdqe     
+00d6a7: mov      qword ptr [rsp + 0x38], rax
+00d6ac: cmp      qword ptr [rsp + 0x38], 5
+00d6b2: jb       0x18000d71a
+00d6b4: mov      eax, 1
+00d6b9: imul     rax, rax, 0x26
+00d6bd: mov      rcx, qword ptr [rip + 0x32a9c]
+00d6c4: movzx    eax, byte ptr [rcx + rax]
+00d6c8: test     eax, eax
+00d6ca: jne      0x18000d6e4
+00d6cc: mov      eax, 1
+00d6d1: imul     rax, rax, 0x27
+00d6d5: mov      rcx, qword ptr [rip + 0x32a84]
+00d6dc: movzx    eax, byte ptr [rcx + rax]
+00d6e0: test     eax, eax
+00d6e2: je       0x18000d718
+00d6e4: mov      eax, 1
+00d6e9: imul     rax, rax, 0x26
+00d6ed: mov      rcx, qword ptr [rip + 0x32a6c]
+00d6f4: movzx    eax, byte ptr [rcx + rax]
+00d6f8: mov      byte ptr [rip + 0x32a2f], al
+00d6fe: mov      eax, 1
+00d703: imul     rax, rax, 0x27
+00d707: mov      rcx, qword ptr [rip + 0x32a52]
+00d70e: movzx    eax, byte ptr [rcx + rax]
+00d712: mov      byte ptr [rip + 0x32a14], al
+00d718: jmp      0x18000d728
+00d71a: mov      byte ptr [rip + 0x32a0c], 0x80
+00d721: mov      byte ptr [rip + 0x32a04], 0
+00d728: movzx    eax, byte ptr [rip + 0x329fe]
+00d72f: test     eax, eax
+00d731: jne      0x18000d744
+00d733: movzx    eax, byte ptr [rip + 0x329f2]
+00d73a: test     eax, eax
+00d73c: jne      0x18000d744
+00d73e: jmp      0x18000d74c
+00d740: jmp      0x18000d74c
+00d742: jmp      0x18000d74c
+00d744: mov      dword ptr [rsp + 0x28], 1
+00d74c: cmp      qword ptr [rip + 0x32a14], 0
+00d754: je       0x18000d77a
+00d756: lea      rcx, [rip + 0x32a0b]
+00d75d: call     0x18000ccc0
+00d762: nop      
+00d763: cmp      qword ptr [rip + 0x329fd], 0
+00d76b: je       0x18000d77a
+00d76d: lea      rcx, [rip + 0x29f4c]
+00d774: call     0x18000c690
+00d779: nop      
+00d77a: cmp      qword ptr [rip + 0x329de], 0
+00d782: je       0x18000d7a8
+00d784: lea      rcx, [rip + 0x329d5]
+00d78b: call     0x18000ccc0
+00d790: nop      
+00d791: cmp      qword ptr [rip + 0x329c7], 0
+00d799: je       0x18000d7a8
+00d79b: lea      rcx, [rip + 0x29f6e]
+00d7a2: call     0x18000c690
+00d7a7: nop      
+00d7a8: mov      eax, dword ptr [rsp + 0x28]
+00d7ac: mov      rcx, qword ptr [rsp + 0x58]
+00d7b1: xor      rcx, rsp
+00d7b4: call     0x180012220
+00d7b9: add      rsp, 0x68
+00d7bd: ret      

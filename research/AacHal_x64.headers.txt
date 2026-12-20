@@ -1,0 +1,183 @@
+﻿
+Dump of file C:\code\maxsun-fan-led\extracted\stc-hal-admin-x64\MaxSun\LightControlModule\Aac_StcMcuMBLight\AacHal_x64.dll
+
+PE signature found
+
+File Type: DLL
+
+FILE HEADER VALUES
+            8664 machine (x64)
+               7 number of sections
+        6A4B1F0D time date stamp Mon Jul  6 11:20:45 2026
+               0 file pointer to symbol table
+               0 number of symbols
+              F0 size of optional header
+            2022 characteristics
+                   Executable
+                   Application can handle large (>2GB) addresses
+                   DLL
+
+OPTIONAL HEADER VALUES
+             20B magic # (PE32+)
+           14.44 linker version
+           2CA00 size of code
+           15400 size of initialized data
+               0 size of uninitialized data
+           12CA4 entry point (0000000180012CA4)
+            1000 base of code
+       180000000 image base (0000000180000000 to 0000000180046FFF)
+            1000 section alignment
+             200 file alignment
+            6.00 operating system version
+            0.00 image version
+            6.00 subsystem version
+               0 Win32 version
+           47000 size of image
+             400 size of headers
+           4CB77 checksum
+               2 subsystem (Windows GUI)
+             160 DLL characteristics
+                   High Entropy Virtual Addresses
+                   Dynamic base
+                   NX compatible
+          100000 size of stack reserve
+            1000 size of stack commit
+          100000 size of heap reserve
+            1000 size of heap commit
+               0 loader flags
+              10 number of directories
+           3C670 [      C4] RVA [size] of Export Directory
+           3C734 [      64] RVA [size] of Import Directory
+           45000 [     1E0] RVA [size] of Resource Directory
+           41000 [    2EA4] RVA [size] of Exception Directory
+           41200 [    3740] RVA [size] of Certificates Directory
+           46000 [     8B8] RVA [size] of Base Relocation Directory
+           38BD0 [      70] RVA [size] of Debug Directory
+               0 [       0] RVA [size] of Architecture Directory
+               0 [       0] RVA [size] of Global Pointer Directory
+               0 [       0] RVA [size] of Thread Storage Directory
+           38A90 [     140] RVA [size] of Load Configuration Directory
+               0 [       0] RVA [size] of Bound Import Directory
+           2E000 [     370] RVA [size] of Import Address Table Directory
+               0 [       0] RVA [size] of Delay Import Directory
+               0 [       0] RVA [size] of COM Descriptor Directory
+               0 [       0] RVA [size] of Reserved Directory
+
+
+SECTION HEADER #1
+   .text name
+   2C9C6 virtual size
+    1000 virtual address (0000000180001000 to 000000018002D9C5)
+   2CA00 size of raw data
+     400 file pointer to raw data (00000400 to 0002CDFF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+60000020 flags
+         Code
+         Execute Read
+
+SECTION HEADER #2
+  .rdata name
+    F286 virtual size
+   2E000 virtual address (000000018002E000 to 000000018003D285)
+    F400 size of raw data
+   2CE00 file pointer to raw data (0002CE00 to 0003C1FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+  Debug Directories
+
+        Time Type        Size      RVA  Pointer
+    -------- ------- -------- -------- --------
+    6A4B1F0D cv            6E 00039D50    38B50    Format: RSDS, {4836CF3D-438B-454C-8293-034ACFF61073}, 1, D:\MaxsunSyncHal\SourceCode\MB\STC\1.5\StcMcuMBLightAacHal\x64\Release\AacHal_x64.pdb
+    6A4B1F0D feat          14 00039DC0    38BC0    Counts: Pre-VC++ 11.00=0, C/C++=246, /GS=246, /sdl=14, guardN=232
+    6A4B1F0D coffgrp      358 00039DD4    38BD4    4C544347 (LTCG)
+    6A4B1F0D iltcg          0 00000000        0
+
+SECTION HEADER #3
+   .data name
+    21DC virtual size
+   3E000 virtual address (000000018003E000 to 00000001800401DB)
+    1200 size of raw data
+   3C200 file pointer to raw data (0003C200 to 0003D3FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0000040 flags
+         Initialized Data
+         Read Write
+
+SECTION HEADER #4
+  .pdata name
+    2EA4 virtual size
+   41000 virtual address (0000000180041000 to 0000000180043EA3)
+    3000 size of raw data
+   3D400 file pointer to raw data (0003D400 to 000403FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #5
+.fptable name
+     100 virtual size
+   44000 virtual address (0000000180044000 to 00000001800440FF)
+     200 size of raw data
+   40400 file pointer to raw data (00040400 to 000405FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0000040 flags
+         Initialized Data
+         Read Write
+
+SECTION HEADER #6
+   .rsrc name
+     1E0 virtual size
+   45000 virtual address (0000000180045000 to 00000001800451DF)
+     200 size of raw data
+   40600 file pointer to raw data (00040600 to 000407FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #7
+  .reloc name
+     8B8 virtual size
+   46000 virtual address (0000000180046000 to 00000001800468B7)
+     A00 size of raw data
+   40800 file pointer to raw data (00040800 to 000411FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+42000040 flags
+         Initialized Data
+         Discardable
+         Read Only
+
+  Summary
+
+        3000 .data
+        1000 .fptable
+        3000 .pdata
+       10000 .rdata
+        1000 .reloc
+        1000 .rsrc
+       2D000 .text

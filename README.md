@@ -1,0 +1,314 @@
+# 铭瑄 MS-Challenger H610M-H V1 WIFI 风扇 ARGB 灯控调研与自制控制
+
+日期：2026-12-20  
+目标机器：`Maxsun MS-Challenger H610M-H V1 WIFI`，BIOS `E1.7G`（2026-07-29，V2/V1/V0 分支最新版），CPU `i3-14100F`，Windows 11。
+
+## 最终结果（2026-12-20 更新）
+
+**问题已经解决到“驱动栈正常、STC MCU 能通信、颜色帧写入成功、实际灯珠已确认变绿”这一步。** 实际做法是直接用 `pnputil` 安装官方签名驱动包，没有刷 BIOS、没有改 UEFI 变量、也没有重启。Rust 主程序已到 **v0.2.0**，加入了默认 0 ms 等待和常驻 REPL 模式。
+
+| 检查项 | 修复前 | 现在 |
+|---|---|---|
+| I2C0 `PCI\VEN_8086&DEV_7ACC` 的 Service | 空，`oem20.inf` 空占位驱动 | **`iaLPSS2_I2C_ADL`**，状态 OK |
+| I2C0 驱动栈 | `\Driver\ACPI, \Driver\pci` | `\Driver\iaLPSS2_I2C_ADL, \Driver\ACPI, \Driver\pci` |
+| DriverStore `ialpss2_i2c_adl.inf_*` | 不存在 | **存在**（`...\ialpss2_i2c_adl.inf_amd64_778b19a5f4d49cba`） |
+| DriverStore `ialpss2_gpio2_adl.inf_*` | 不存在 | **存在**（`...\ialpss2_gpio2_adl.inf_amd64_e11257f05c0c2f89`） |
+| `ACPI\STC0001\1` | 不存在 | **存在**，父设备是 I2C0，状态 OK |
+| STC 驱动服务 | 未注册/未启动 | **`StcMcuI2cDriver` 正在运行**（17.31.6.621） |
+| `\\.\STC0001` | Win32=2 文件不存在 | **能打开**（Win32=0） |
+| 自制工具 `stc-led.exe status` | 打不开设备 | **MCU 有响应**：`ISK0001FW0012AP...`，版本字段 `0012`，通道 LED 数 `64 + 64` |
+| 自制工具 `stc-led.exe fill` | — | **发送 389 字节帧成功，退出码 0**；初版 G,B,R 发 `FF6600` 显示蓝色，已修正为 G,R,B；Rust v0.1.0 发 `00FF00` 后你已确认绿色。v0.2.0 优化后再次发 `FF0000`，等待确认 |
+
+`stc-led.exe status --verbose` 的真实 MCU 响应（64 字节）：
+
+```
+49 53 4B 30 30 30 31 46 57 30 30 31 32 41 50 00  |ISK0001FW0012AP.|
+15 38 9E 43 48 02 50 57 4F 53 06 00 00 00 00 00  |.8.CH.PWOS......|
+06 00 00 00 00 00 40 40 32 30 32 35 30 36 33 30  |......@@20250630|
+00 42 54 30 30 30 33 00 00 00 00 00 00 00 00 00  |.BT0003.........|
+```
+
+`40 40` 即两个通道各 64 颗 LED，与 `stc-led.exe` 解析结果一致。
+
+> **颜色顺序修正记录：** 初版工具按 G,B,R 发送了 `FF6600`（本意橙色），实物显示为蓝色；对照 HAL 代码后确认输入是 Windows `COLORREF`（`0x00BBGGRR`），实际线序是 **G,R,B**。修正后 Rust v0.1.0 发送 `00FF00`，你已确认风扇显示绿色。v0.2.0 把默认 I/O 等待从 50 ms 优化为 0 ms，并重新发送 `FF0000` 红色测试帧，等待你确认。  
+> - 如果显示红色：优化后的默认参数、驱动、MCU、协议、颜色顺序全部验证通过，**不需要重启，也不需要进 BIOS**。  
+> - 如果不是红色：运行 `.\bin\stc-led.exe fill FF0000 --wait-ms 50` 对比；仍不行再检查接线或 BIOS 的 `LED Configuration → External Control`。详见第 5 节。
+
+---
+
+## 1. 根因复盘
+
+### 1.1 真正卡住的是 Intel I2C0 功能驱动
+
+MaxsunSync2 和自制工具都走同一条用户态路径：
+
+```
+MaxsunSync2.exe / stc-led.exe
+  └─ Aac_StcMcuMBLight\AacHal_x64.dll 或自写协议
+       └─ CreateFileA("\\\\.\\STC0001")
+            └─ StcMcuI2cDriver.sys（17.31.6.621）
+                 └─ ACPI\STC0001（实际实例 ACPI\STC0001\1）
+                      └─ Intel LPSS I2C0（PCI 00:15.0，DEV_7ACC）
+                           └─ STC MCU，I2C 从地址 0x43
+                                └─ 5V 3-pin ARGB 插针
+```
+
+修复前：
+
+- `ACPI\STC0001` 不存在，`StcMcuI2cDriver` 没有设备可绑定，`\\.\STC0001` 不存在。
+- I2C0 虽然设备状态正常，但绑定的是 Intel 芯片组包的空占位驱动：
+  - `oem20.inf`（`AlderLakePCH-SSystemLPSS.inf`，`Needs_NO_DRV`）
+  - `Service` 为空，驱动栈只有 `ACPI + pci`
+  - 它只是“消黄叹号/改设备名”的占位驱动，不做 I2C 传输。
+- 官方 `Intel_SerialIO_600_30.100.2131.26.zip` 里的 `iaLPSS2_I2C_ADL` 驱动包和服务在本机都不存在。
+
+**安装官方 `iaLPSS2_I2C_ADL` 驱动包后，I2C0 立刻绑定成功；紧接着 Windows 在 I2C0 下枚举出 `ACPI\STC0001\1`，铭瑄的 `StcMcuI2cDriver` 也自动加载了。**
+
+也就是说：**`ACPI\STC0001` 的缺失是 I2C0 没有功能驱动导致的结果，不是另一个需要改 BIOS 的独立开关。** 这一点修正了之前仅凭固件字符串作出的“需要开启 BIOS External Control”的推断；实际结果证明不需要动 BIOS。
+
+### 1.2 为什么之前 Intel 安装程序“修复成功”却没有效果
+
+修复前后的对比：
+
+- 修复事件显示：2026-12-20 20:19，`MsiInstaller` 记录 Intel Serial IO MSI “Reconfiguration success”，但没有安装任何 ADL 驱动。
+- `DriverStore` 里仍没有 `ialpss2_i2c_adl.inf_*`，I2C0 的 Service 仍为空。
+- Intel 安装程序在临时目录 `C:\Users\zunff\AppData\Local\Temp\IIF3C02.tmp\x64\ADL\Win10\` 解出了驱动文件，但没有把它们送进 DriverStore。
+- 没有发现待重启安装的驱动（`PendingFileRenameOperations` 里没有相关项），所以重启也解决不了。
+
+**有效的做法**：用 `pnputil /add-driver <官方 INF> /install` 直接安装官方签名的 ADL I2C 和 GPIO2 驱动包。安装结果：
+
+- I2C 驱动包 `oem22.inf`，服务 `iaLPSS2_I2C_ADL`
+- GPIO2 驱动包 `oem23.inf`，服务 `iaLPSS2_GPIO2_ADL`
+- 同时匹配并安装了 6 个 I2C 控制器（7ACC、7ACD、7ACE、7ACF、7AFC、7AFD）和 `ACPI\INTC1056` GPIO 控制器。
+
+### 1.3 和官方反馈吻合
+
+官方 RGB 问题列表 #28（B760ITX D5 WIFI）的官方回复是：
+
+> “IO 驱动安装为 Intel LPSS，未能挂载 I2C 驱动，主板官网下载安装 Serial IO 驱动后，STC 设备驱动才正常抓取，灯控也能正常抓到主板。”
+
+本机实际就是这一条。其他相关记录：#43 “重点看 I2C STC Driver 是否正常挂上”；#86 “未挂载 STC 驱动，安装驱动后恢复正常”；#116 同型号 H610M-H V1 WIFI 的用户在更新 MaxsunSync2 后恢复。
+
+### 1.4 MaxsunSync2 本身的状态
+
+- 当前 `C:\Program Files (x86)\Maxsun\MaxsunSync2\MaxsunSync2.exe` 仍不存在，注册表卸载项、计划任务、`C:\ProgramData\Maxsun\MaxsunSync2` 残留还在。
+- 这不影响自制工具 `stc-led.exe`，它不依赖 MaxsunSync2。
+- 如果还想要官方图形界面，做完驱动后从官方页面重新安装最新版 MaxsunSync2（2026-12-15 页面最新为 `2.0.14.2`）。
+
+---
+
+## 2. 本次实际改动记录
+
+- 以管理员权限运行了 `tools\Install-ADL-Pnp.ps1`，它只调用系统 `pnputil.exe`：
+  - 添加并安装 `iaLPSS2_I2C_ADL.inf`（官方包内，签名有效）
+  - 添加并安装 `iaLPSS2_GPIO2_ADL.inf`（官方包内，签名有效）
+  - 执行 `pnputil /scan-devices`
+- 运行结果：I2C0 服务由空变为 `iaLPSS2_I2C_ADL`；`ACPI\STC0001\1` 出现；`StcMcuI2cDriver` 自动绑定并运行。
+- **没有修改 BIOS、没有改 UEFI 变量、没有刷写固件、没有重启。**
+- 安装日志：`logs\adl-pnp_20261220_202829.log`；机器可读结果：`logs\adl-pnp-result.json`。
+- 成功安装了官方驱动后，**不需要再运行 Intel 安装程序的“修复”模式**，也不需要卸载重装。
+
+---
+
+## 3. 自制软件控制
+
+### 3.1 命令行工具
+
+文件：
+
+- **主实现（Rust）**：[bin/stc-led.exe](bin/stc-led.exe)；源码 [rust/src/main.rs](rust/src/main.rs)，工程 [rust/Cargo.toml](rust/Cargo.toml)
+- C 参考源码：[src/stc-led.c](src/stc-led.c)（仅作协议对照，已不再随主程序分发）
+- 只读诊断：[tools/Diagnose-StcLed.ps1](tools/Diagnose-StcLed.ps1)
+
+它直接通过铭瑄已签名驱动暴露的 `\\.\STC0001` 发与官方 HAL 相同的协议；**不需要自己写内核驱动**。在本机普通（非管理员）PowerShell 中已经可以打开设备并完成通信。
+
+**安全边界：** Rust 程序只调用 `CreateFileW("\\\\.\\STC0001")`、两个 LED 事务 IOCTL（`0x4001C00` 开 / `0x4001C04` 关）、以及“探测 1 字节 `00`”和“颜色帧”两类固定格式。没有 raw command 入口，不访问风扇 PWM、EC、SMBus、WMI、BIOS/UEFI 变量，也不写任何风扇曲线或温度设置。STC 单片机是 ARGB 灯控专用 MCU；风扇温控 PWM 由另一套硬件/BIOS 管理。
+
+```powershell
+cd C:\code\maxsun-fan-led
+
+# 读取 MCU 版本/通道 LED 数量（当前实测 64 + 64）
+.\bin\stc-led.exe status --verbose
+
+# 全部灯设成绿色（已用 Rust 版发送测试）
+.\bin\stc-led.exe fill 00FF00
+
+# 蓝 → 红 渐变
+.\bin\stc-led.exe gradient 0000FF FF0000
+
+# 关灯
+.\bin\stc-led.exe off
+
+# 只生成帧，不访问设备
+.\bin\stc-led.exe fill FF6600 --dry-run --verbose
+
+# 显式指定通道 LED 数量（当前探测正常，一般不需要）
+.\bin\stc-led.exe fill FF6600 --counts 64,64
+
+# v0.2.0：默认 I/O 等待已从 50 ms 优化为 0 ms；需要时可强制回退
+.\bin\stc-led.exe fill FF0000 --wait-ms 50
+
+# v0.2.0：常驻模式，一次打开设备/探测，后续从 stdin 收命令（适合动画脚本）
+"fill 00FF00" | .\bin\stc-led.exe repl --counts 64,64
+
+# 内置自检
+.\bin\stc-led.exe selftest
+```
+
+Rust 构建（本机工具链在 `C:\Users\zunff\.cargo\bin`，但当前 PowerShell 的 PATH 没包含它）：
+
+```powershell
+$env:Path="$env:USERPROFILE\.cargo\bin;$env:Path"
+cd C:\code\maxsun-fan-led\rust
+cargo test
+cargo build --release
+Copy-Item .\target\release\stc-led.exe ..\bin\stc-led.exe -Force
+```
+
+Rust 版无第三方 crate，直接 FFI 调用 kernel32；`cargo test` 的 4 个单元测试、`selftest` 和真实硬件 `status` 都已通过。
+
+验证状态：
+
+- 已通过：Rust `cargo test`（4/4）、`selftest`、`--dry-run`、`status --verbose` 真实 MCU 响应、颜色帧写入成功（C 版和 Rust 版）。
+- 实物反馈：初版 G,B,R 顺序下 `fill FF6600` 显示蓝色（说明写入生效，但字节顺序错位）；已改为 G,R,B，Rust v0.1.0 发送 `00FF00` 后已确认绿色。
+- v0.2.0 优化：默认 wait 0 下 `status` 20/20 通过；已发送 `FF0000` 红色测试帧，等待确认。
+
+### 3.2 从官方 HAL 还原的协议
+
+来自 `AacHal_x64.dll`（v1.08.00，SHA-256 `977971CD98713C1494046C24864C25D4F7C607467154B3E4DD0D5D4F8F8B3183`）的 `checkI2cStcMcuExist` 和 `SetEffect`：
+
+1. 探测：
+   - `WriteFile` 写入 1 字节：`00`
+   - `ReadFile` 读取 64 字节
+   - 要求 `resp[0..2] == 'I','S','K'`，`resp[0x0D] == 'A'`，`resp[0x0E] == 'P'`
+   - 把 `resp[9..12]` 当作 ASCII 数字（`atoi`）：
+     - 若值 ≥ 5：`count1 = resp[0x26]`，`count2 = resp[0x27]`（至少一个非 0）
+     - 否则：`count1 = 128`，`count2 = 0`
+   - 本机实际：`resp[9..12] = "0012"` → 12，`resp[0x26]=0x40`，`resp[0x27]=0x40` → 64 + 64。
+2. 设置颜色帧（HAL 的静态颜色路径）：
+   ```
+   00 53 02 <count1> <count2>
+   G0 R0 B0
+   G1 R1 B1
+   ...
+   ```
+   - 每颗 LED 3 字节，顺序是 **G, R, B**。HAL 接收的 dword 是 Windows `COLORREF`（`0x00BBGGRR`），代码依次取 `(color>>8)`、`(color&0xff)`、`(color>>16)`，所以线上实际是 G、R、B。
+   - 总长度 `5 + 3*(count1+count2)` 字节；本机为 `5 + 3*128 = 389`。
+   - 设备 I/O 使用 `FILE_FLAG_OVERLAPPED` 和 `OVERLAPPED` 事件；HAL 每次写完/读完 `Sleep(50)` 再 `GetOverlappedResult`。本工具 v0.2.0 默认等待 0 ms（实测可靠），需要时可 `--wait-ms 50` 回退到 HAL 的保守时序。
+3. HAL 使用 `0x4001C00`（打开外设事务）/ `0x4001C04`（关闭外设事务）两个 IOCTL；本工具已实现。
+
+### 3.3 不需要改 BIOS/UEFI
+
+本工具不改任何 BIOS/UEFI 变量。之前基于固件字符串做的 `StcArgbSetup[0x15]`“External Control”猜测没有在本机验证，也不是本次生效的原因（真正原因是 I2C0 驱动）。相关实验脚本已清理，避免误用。
+
+---
+
+## 4. 诊断工具与当前输出
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\code\maxsun-fan-led\tools\Diagnose-StcLed.ps1
+```
+
+当前应看到：
+
+- `ACPI\STC0001\1`：OK，Present=True，Problem=0
+- `StcMcuI2cDriver` 服务：Running
+- `\\.\STC0001`：Win32=0，可打开
+- I2C0 的 Service：`iaLPSS2_I2C_ADL`
+- `ialpss2_i2c_adl.inf_*` 在 DriverStore 中存在
+
+`Diagnose-StcLed.ps1` 仍会提示 MaxsunSync2 的 Program Files 目录缺失，那只是“官方图形界面未安装”，不是当前驱动栈的阻塞项。
+
+---
+
+## 5. 如果发送颜色帧后灯没有变色
+
+按这个顺序检查：
+
+1. 确认风扇的灯线接在主板 **5V 3-pin ARGB** 插针上。4-pin 风扇供电针不控制 LED；3-pin 风扇的灯可能是固定的。
+2. 换一个明显的颜色测试，例如 `.\bin\stc-led.exe fill 0000FF` 或 `off`，并确认 `stc-led.exe status` 仍能读回 64+64。
+3. 如果 MCU 有响应但灯完全不受软件影响，才考虑 BIOS：
+   - 进 BIOS `Advanced → LED Configuration` / `Motherboard Led Configuration`
+   - 查看是否有 `External Control` / `Manual Control`，把手动控制切到外部/软件控制，保存重启。
+   - 这个选项在 E1.7G 的字符串包里存在，但本机不需要改它就已经能通信；是否影响实际灯效尚未验证。
+4. 不要刷 V3 的 E1.9G BIOS。官方明确 V3 与 V2/V1/V0 的 BIOS/驱动不通用。
+
+---
+
+## 6. 文件与证据索引
+
+### 工具与脚本
+
+| 文件 | 作用 |
+|---|---|
+| [bin/stc-led.exe](bin/stc-led.exe) | **Rust 版**自制灯控 CLI（主实现，已编译，64 位） |
+| [rust/src/main.rs](rust/src/main.rs) | Rust 源码（协议、Win32 FFI、单元测试、安全边界注释） |
+| [rust/Cargo.toml](rust/Cargo.toml) | Rust 工程清单（无第三方依赖） |
+| [src/stc-led.c](src/stc-led.c) | C 源码，含协议注释与编译命令 |
+| [tools/Diagnose-StcLed.ps1](tools/Diagnose-StcLed.ps1) | 只读诊断，检查 ACPI/STC/I2C0/设备路径 |
+| [tools/Install-ADL-Pnp.ps1](tools/Install-ADL-Pnp.ps1) | **本次实际生效的脚本**：用 pnputil 安装官方 ADL I2C/GPIO 驱动 |
+| [benchmarks/2026-12-20.md](benchmarks/2026-12-20.md) | v0.1.0 / v0.2.0 性能实测与优化记录 |
+
+### 官方包（原下载包大多已清理；本地只保留两个重装所需包，未纳入 Git）
+
+| 包 | SHA-256 |
+|---|---|
+| `STC_LED_Controller.zip` | `29B8C339F4E7D4200E4DB9614AF738E63A15AB7350B2B74567A745E7B9EA6BC2` |
+| `Intel_SerialIO_600_30.100.2131.26.zip` | `CEAD1BE5C766FCE63F2CCE5762FEE17034F69B5EE2FC02BED2EEB92D188402B7` |
+| `MaxsunSync2-v2.0.13.17.zip`（已清理） | `77A8360D66CD4811462F5B54EB1AB8284AA1FD265D6626FD51807A0B6EEB0C2B` |
+| `MSChallengerH610MHV1WIFI17.zip`（已清理） | `B1647AA2BB05322B73C9ACBB7012F21CD709E90BB66B93118032457F40372CAC` |
+
+### 逆向/运行时证据
+
+- [research/acpi/STCARGB.dsl](research/acpi/STCARGB.dsl)：E1.7G 固件里的 STC SSDT（`Device STCU`，I2C0，0x43）。
+- [research/hal_disasm/e710.txt](research/hal_disasm/e710.txt)：HAL `SetEffect` 反汇编（帧格式）。
+- [research/hal_disasm/d400.txt](research/hal_disasm/d400.txt)：HAL `checkI2cStcMcuExist` 反汇编（探测/计数）。
+- [research/hal_disasm/eaa0.txt](research/hal_disasm/eaa0.txt)：HAL `Init`（`\\.\STC0001` / `\\.\MXLC0001`）。
+- [research/StcMcuI2cDriver.disasm.txt](research/StcMcuI2cDriver.disasm.txt)：STC 内核驱动反汇编。
+- [research/StcArgbDxe.disasm.txt](research/StcArgbDxe.disasm.txt)：BIOS STC 灯控 DXE 反汇编。
+- [research/Setup_E1.7G_en-US.ifr.txt](research/Setup_E1.7G_en-US.ifr.txt)：E1.7G Setup HII/IFR 文本。
+- [research/bios_E1.7G_uefi_report.txt](research/bios_E1.7G_uefi_report.txt)：BIOS E1.7G 的 UEFI/ACPI 报告。
+
+### 官方网页
+
+- 产品页（中文）：<https://www.maxsun.com/zh/products/challenger-h610m-h-wifi>
+- H610M-H V1 WIFI 支持/下载页：<https://www.maxsun.com.cn/2025/0603/6504.html>
+- 主板灯控软件下载页：<https://www.maxsun.com.cn/2024/1024/6320.html>
+- RGB 软件问题反馈列表：<https://www.maxsun.com.cn/zt/260114/result/MAXSUN_RGB_Software_DEBUG_LIST.pdf>
+
+## 7. 安全与回滚
+
+- 本次只安装了铭瑄官方支持页提供的 Intel Serial IO 600 包里的签名驱动（I2C 与 GPIO2），并运行了系统自带的 `pnputil` 和 `pnputil /scan-devices`。
+- 没有修改 BIOS、没有改 UEFI 变量、没有刷写固件、没有重启。
+- **自制工具不会碰风扇温控/PWM。** Rust 与 C 版只打开 `\\.\STC0001`，只用 STC LED 事务 IOCTL、探测帧和颜色帧；没有 raw/任意命令接口，不访问 Super I/O、EC、SMBus、WMI、ACPI/BIOS 变量，也不写风扇曲线。运行 `stc-led.exe` 不需要管理员权限。
+- **风扇 LED 和风扇供电/调速是分开的。** LED 灯线应接在 5V 3-pin ARGB 插针；4-pin 风扇供电针负责供电/调速，不负责 ARGB 数据。STC MCU 的设备名是 `MaxSun MotherBoard Light Controller - 43`，HAL/固件都是灯控专用。
+- STC 设备在系统里仍然保持 `ACPI\STC0001\1` 状态 OK，`StcMcuI2cDriver` 运行正常；`stc-led.exe status` 连续可读回版本 `0012`、LED 数量 `64 + 64`。
+- 如需回滚 I2C 驱动，可在管理员 PowerShell 中用 `pnputil /delete-driver oem22.inf /uninstall /force`（会退回到之前没有 I2C 功能驱动的状态，不推荐；这会使 STC 设备再次消失）。
+- 不建议使用来源不明的“万能灯控驱动”或强行加载 WinRing0/PawnIO 去 bit-bang I2C0；官方签名驱动已经能正常工作。
+
+## 8. 性能、磁盘与发布状态（2026-12-20）
+
+Rust v0.2.0 是**一次性 CLI + 可选 REPL**，不是常驻后台服务：普通命令结束即退出，空闲时 CPU/RAM 都是 0。本机实测（热文件缓存；详细方法见 [benchmarks/2026-12-20.md](benchmarks/2026-12-20.md)）：
+
+| 调用 | v0.1.0（wait 50） | v0.2.0（默认 wait 0） | 峰值工作集 | 私有内存 |
+|---|---:|---:|---:|---:|
+| `selftest`（无设备 I/O） | 21.4 ms | 22.2 ms | ~2.6 MB | ~0.44 MB |
+| `status`（探测） | 127.6 ms | **28.0 ms**（低开销测量 16.6 ms） | ~2.6 MB | ~0.44 MB |
+| `fill 00FF00 --counts 64,64` | 74.0 ms | **54.9 ms**（低开销测量 48.65 ms） | ~2.6 MB | ~0.44 MB |
+| `fill 00FF00`（自动探测） | 195.4 ms | **61.3 ms** | ~2.6 MB | ~0.44 MB |
+| `repl`，连续 100 帧 | 不支持 | **35.15 ms/帧**（约 28 fps） | ~2.6 MB | ~0.44 MB |
+
+单次 CPU 时间极低（观测为 0–31 ms 的离散值，受 15.6 ms 计时粒度影响），没有持续 CPU 负载。启动 `selftest` 约 20 ms，可视为进程启动基线；`status`/`fill` 的耗时现在主要来自 1 字节探测或 389 字节 I2C 颜色帧传输（约 25 ms），不再由 `Sleep(50)` 主导。
+
+**v0.2.0 已实现优化：**
+
+- 默认 I/O 等待从 50 ms 降到 0 ms；`--wait-ms 50` 可回退到 HAL 的保守时序。
+- 新增 `repl` 常驻模式：一次打开设备、一次探测并缓存 LED 数量，之后从 stdin 接收 `fill`/`gradient`/`off`/`status`/`counts`/`wait`/`quit`，避免每帧的进程启动和 100 ms 探测。
+- `--counts 64,64` 可跳过探测。
+- 可靠性：`status` 在默认 wait 0 下 20/20 通过，`--wait-ms` 0/1/5/10/50 各 20/20 通过。优化后已发送 `FF0000` 红色测试帧，等待确认。
+
+**仍可继续优化：** 389 字节 I2C 传输约 25 ms，是 `repl` 每帧 35 ms 的主要成本；保持外设事务跨帧打开、只发实际使用的 LED 数量，或让 MCU 端执行灯效，可能进一步降低延迟，但需要额外硬件验证。当前一次性和 REPL 模式已经适合静态颜色、脚本和约 28 fps 的动画。
+
+**磁盘占用（v0.2.0）：** `stc-led.exe` 为 186,368 字节（182 KiB）；本地 release 包 `dist/stc-led-v0.2.0-win-x64.zip` 为 92,845 字节（90.7 KiB），解压后 183.4 KiB。`rust/target` 构建缓存（约 9.4 MiB）和调研中间文件已清理，不随工具分发。没有安装器、后台服务或额外运行时依赖。
+
+**GitHub：** 仓库为 <https://github.com/zunff/maxsun-stc-led>（public）；Release v0.2.0：<https://github.com/zunff/maxsun-stc-led/releases/tag/v0.2.0>。

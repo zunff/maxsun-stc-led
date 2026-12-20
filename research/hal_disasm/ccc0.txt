@@ -1,0 +1,22 @@
+﻿FUNC ccc0-cd24 callers=['d400', 'e710'] calls=[]
+00ccc0: mov      qword ptr [rsp + 8], rcx
+00ccc5: sub      rsp, 0x38
+00ccc9: mov      rax, qword ptr [rsp + 0x40]
+00ccce: cmp      qword ptr [rax], 0
+00ccd2: je       0x18000cd1f
+00ccd4: mov      rax, qword ptr [rsp + 0x40]
+00ccd9: mov      rax, qword ptr [rax]
+00ccdc: mov      qword ptr [rsp + 0x20], rax
+00cce1: mov      rcx, qword ptr [rsp + 0x20]
+00cce6: call     0x180012240
+00cceb: cmp      qword ptr [rsp + 0x20], 0
+00ccf1: jne      0x18000ccfe
+00ccf3: mov      qword ptr [rsp + 0x28], 0
+00ccfc: jmp      0x18000cd13
+00ccfe: mov      rax, qword ptr [rsp + 0x40]
+00cd03: mov      qword ptr [rax], 0x8123
+00cd0a: mov      qword ptr [rsp + 0x28], 0x8123
+00cd13: mov      rax, qword ptr [rsp + 0x40]
+00cd18: mov      qword ptr [rax], 0
+00cd1f: add      rsp, 0x38
+00cd23: ret      

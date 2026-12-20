@@ -1,0 +1,17 @@
+﻿FUNC ec10-ec48 callers=['e710', 'ea30', 'eaa0'] calls=[]
+  REF 60455 iat 'KERNEL32.dll!WaitForSingleObject'
+00ec10: mov      qword ptr [rsp + 8], rcx
+00ec15: sub      rsp, 0x38
+00ec19: mov      edx, 0xbb8
+00ec1e: mov      rax, qword ptr [rsp + 0x40]
+00ec23: mov      rcx, qword ptr [rax + 0x20]
+00ec27: call     qword ptr [rip + 0x1f473]
+00ec2d: mov      dword ptr [rsp + 0x20], eax
+00ec31: cmp      dword ptr [rsp + 0x20], 0
+00ec36: jne      0x18000ec3e
+00ec38: xor      eax, eax
+00ec3a: jmp      0x18000ec43
+00ec3c: jmp      0x18000ec43
+00ec3e: mov      eax, 1
+00ec43: add      rsp, 0x38
+00ec47: ret      

@@ -1,0 +1,49 @@
+﻿FUNC d0a0-d163 callers=['d400'] calls=['cf00', 'cf60', '12220']
+  REF 53484 iat 'KERNEL32.dll!ReadFile'
+  REF 53495 iat 'KERNEL32.dll!GetLastError'
+  REF 53533 iat 'KERNEL32.dll!GetLastError'
+  REF 53564 iat 'KERNEL32.dll!Sleep'
+00d0a0: mov      qword ptr [rsp + 0x18], r8
+00d0a5: mov      dword ptr [rsp + 0x10], edx
+00d0a9: mov      qword ptr [rsp + 8], rcx
+00d0ae: push     rsi
+00d0af: push     rdi
+00d0b0: sub      rsp, 0x68
+00d0b4: mov      rax, qword ptr [rip + 0x30f85]
+00d0bb: xor      rax, rsp
+00d0be: mov      qword ptr [rsp + 0x58], rax
+00d0c3: lea      rax, [rip + 0x3306e]
+00d0ca: mov      qword ptr [rsp + 0x20], rax
+00d0cf: lea      r9, [rsp + 0x50]
+00d0d4: mov      r8d, dword ptr [rsp + 0x88]
+00d0dc: mov      rdx, qword ptr [rsp + 0x90]
+00d0e4: mov      rcx, qword ptr [rsp + 0x80]
+00d0ec: call     qword ptr [rip + 0x20fce]
+00d0f2: cmp      eax, 1
+00d0f5: je       0x18000d104
+00d0f7: call     qword ptr [rip + 0x20f5b]
+00d0fd: cmp      eax, 0x3e5
+00d102: je       0x18000d137
+00d104: lea      rax, [rsp + 0x30]
+00d109: lea      rcx, [rip + 0x33028]
+00d110: mov      rdi, rax
+00d113: mov      rsi, rcx
+00d116: mov      ecx, 0x20
+00d11b: rep movsb byte ptr [rdi], byte ptr [rsi]
+00d11d: call     qword ptr [rip + 0x20f35]
+00d123: mov      r8d, dword ptr [rip + 0x32ffe]
+00d12a: mov      edx, eax
+00d12c: lea      rcx, [rsp + 0x30]
+00d131: call     0x18000cf00
+00d136: nop      
+00d137: mov      ecx, 0x32
+00d13c: call     qword ptr [rip + 0x20f0e]
+00d142: mov      rcx, qword ptr [rsp + 0x80]
+00d14a: call     0x18000cf60
+00d14f: mov      rcx, qword ptr [rsp + 0x58]
+00d154: xor      rcx, rsp
+00d157: call     0x180012220
+00d15c: add      rsp, 0x68
+00d160: pop      rdi
+00d161: pop      rsi
+00d162: ret      

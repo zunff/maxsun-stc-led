@@ -1,0 +1,602 @@
+﻿FUNC da80-e701 callers=[] calls=['1fa0', '2020', '21e0', '24a0', '2560', '25a0', '26d0', '2e60', '2ea0', '2ec0', '3110', '3350', '3420', '35a0', 'c690', 'cc20', 'cc60', 'cd30', 'ebf0', 'eec0', 'ef20', 'f280', 'f2b0', 'f310', 'f330', '12220']
+  REF 56117 string 'version'
+  REF 56191 string 'type'
+  REF 56317 string 'device'
+  REF 56390 string 'name'
+  REF 56545 string 'layout'
+  REF 56627 string 'led_count'
+  REF 56720 string 'size'
+  REF 56785 string 'width'
+  REF 56864 string 'height'
+  REF 56958 string 'led_name'
+  REF 57227 string '[StcMcuMBLight - GetCapability]: freeLedLocations - g_MyLedLoaction'
+  REF 57324 string 'supported_effect'
+  REF 57437 string 'effect'
+  REF 57550 string 'name'
+  REF 57906 string 'synchronizable'
+  REF 58092 string 'customized_color'
+  REF 58246 string 'speed_supported'
+  REF 58369 string 'levels'
+  REF 58469 string 'default'
+  REF 58767 string 'levels'
+  REF 58867 string 'default'
+  REF 59015 iat 'OLEAUT32.dll!SysAllocString'
+00da80: mov      qword ptr [rsp + 0x10], rdx
+00da85: mov      qword ptr [rsp + 8], rcx
+00da8a: sub      rsp, 0x358
+00da91: mov      rax, qword ptr [rip + 0x305a8]
+00da98: xor      rax, rsp
+00da9b: mov      qword ptr [rsp + 0x340], rax
+00daa3: lea      rcx, [rsp + 0x2e0]
+00daab: call     0x1800035a0
+00dab0: nop      
+00dab1: mov      edx, 0x10
+00dab6: lea      rcx, [rsp + 0x2c8]
+00dabe: call     0x180002020
+00dac3: lea      rcx, [rsp + 0x2c8]
+00dacb: call     0x180002e60
+00dad0: nop      
+00dad1: lea      rcx, [rsp + 0x2c8]
+00dad9: call     0x180002ec0
+00dade: mov      edx, 8
+00dae3: lea      rcx, [rsp + 0x278]
+00daeb: call     0x180002020
+00daf0: lea      rcx, [rsp + 0x2c8]
+00daf8: call     0x180003100
+00dafd: mov      rax, qword ptr [rax]
+00db00: mov      qword ptr [rsp + 0x278], rax
+00db08: mov      edx, 8
+00db0d: lea      rcx, [rsp + 0x248]
+00db15: call     0x180002020
+00db1a: lea      rcx, [rsp + 0x248]
+00db22: call     0x180001fa0
+00db27: nop      
+00db28: lea      rcx, [rsp + 0x278]
+00db30: call     0x180002040
+00db35: lea      r8, [rip + 0x29cfc]
+00db3c: lea      rdx, [rsp + 0x118]
+00db44: mov      rcx, rax
+00db47: call     0x180002560
+00db4c: mov      rax, qword ptr [rax]
+00db4f: mov      qword ptr [rsp + 0x248], rax
+00db57: lea      rcx, [rsp + 0x248]
+00db5f: call     0x180002040
+00db64: mov      edx, 1
+00db69: mov      rcx, rax
+00db6c: call     0x1800026d0
+00db71: nop      
+00db72: lea      rcx, [rsp + 0x278]
+00db7a: call     0x180002040
+00db7f: lea      r8, [rip + 0x29cba]
+00db86: lea      rdx, [rsp + 0xf0]
+00db8e: mov      rcx, rax
+00db91: call     0x180002560
+00db96: mov      rax, qword ptr [rax]
+00db99: mov      qword ptr [rsp + 0x248], rax
+00dba1: lea      rcx, [rsp + 0x248]
+00dba9: call     0x180002040
+00dbae: mov      edx, 0x10009
+00dbb3: mov      rcx, rax
+00dbb6: call     0x1800026d0
+00dbbb: mov      edx, 8
+00dbc0: lea      rcx, [rsp + 0x230]
+00dbc8: call     0x180002020
+00dbcd: lea      rcx, [rsp + 0x230]
+00dbd5: call     0x180001fa0
+00dbda: lea      rdx, [rsp + 0x320]
+00dbe2: mov      rcx, qword ptr [rsp + 0x360]
+00dbea: call     0x18000eec0
+00dbef: nop      
+00dbf0: lea      rcx, [rsp + 0x278]
+00dbf8: call     0x180002040
+00dbfd: lea      r8, [rip + 0x29c44]
+00dc04: lea      rdx, [rsp + 0x110]
+00dc0c: mov      rcx, rax
+00dc0f: call     0x1800025a0
+00dc14: mov      rax, qword ptr [rax]
+00dc17: mov      qword ptr [rsp + 0x230], rax
+00dc1f: lea      rcx, [rsp + 0x320]
+00dc27: call     0x180003350
+00dc2c: mov      qword ptr [rsp + 0x40], rax
+00dc31: lea      rcx, [rsp + 0x230]
+00dc39: call     0x180002040
+00dc3e: mov      rcx, qword ptr [rsp + 0x40]
+00dc43: mov      r9, rcx
+00dc46: lea      r8, [rip + 0x29c0b]
+00dc4d: lea      rdx, [rsp + 0x108]
+00dc55: mov      rcx, rax
+00dc58: call     0x1800024a0
+00dc5d: nop      
+00dc5e: mov      edx, 8
+00dc63: lea      rcx, [rsp + 0x2c0]
+00dc6b: call     0x180002020
+00dc70: lea      rcx, [rsp + 0x230]
+00dc78: call     0x180002040
+00dc7d: lea      r8, [rip + 0x29be0]
+00dc84: lea      rdx, [rsp + 0x2c0]
+00dc8c: mov      rcx, rax
+00dc8f: call     0x1800025a0
+00dc94: lea      rcx, [rsp + 0x2c0]
+00dc9c: call     0x180002040
+00dca1: mov      rcx, qword ptr [rsp + 0x360]
+00dca9: mov      edx, dword ptr [rcx + 0x18]
+00dcac: mov      rcx, rax
+00dcaf: call     0x1800026d0
+00dcb4: mov      edx, 8
+00dcb9: lea      rcx, [rsp + 0x240]
+00dcc1: call     0x180002020
+00dcc6: lea      rcx, [rsp + 0x240]
+00dcce: call     0x180001fa0
+00dcd3: nop      
+00dcd4: lea      rcx, [rsp + 0x230]
+00dcdc: call     0x180002040
+00dce1: lea      r8, [rip + 0x29b88]
+00dce8: lea      rdx, [rsp + 0x100]
+00dcf0: mov      rcx, rax
+00dcf3: call     0x1800025a0
+00dcf8: mov      rax, qword ptr [rax]
+00dcfb: mov      qword ptr [rsp + 0x240], rax
+00dd03: mov      rcx, qword ptr [rsp + 0x360]
+00dd0b: call     0x18000ef00
+00dd10: mov      dword ptr [rsp + 0x2c], eax
+00dd14: mov      edx, 8
+00dd19: lea      rcx, [rsp + 0x2b8]
+00dd21: call     0x180002020
+00dd26: lea      rcx, [rsp + 0x240]
+00dd2e: call     0x180002040
+00dd33: lea      r8, [rip + 0x29b46]
+00dd3a: lea      rdx, [rsp + 0x2b8]
+00dd42: mov      rcx, rax
+00dd45: call     0x1800025a0
+00dd4a: lea      rcx, [rsp + 0x2b8]
+00dd52: call     0x180002040
+00dd57: mov      edx, dword ptr [rsp + 0x2c]
+00dd5b: mov      rcx, rax
+00dd5e: call     0x1800026d0
+00dd63: mov      edx, 8
+00dd68: lea      rcx, [rsp + 0x270]
+00dd70: call     0x180002020
+00dd75: lea      rcx, [rsp + 0x270]
+00dd7d: call     0x180001fa0
+00dd82: nop      
+00dd83: lea      rcx, [rsp + 0x240]
+00dd8b: call     0x180002040
+00dd90: lea      r8, [rip + 0x29b01]
+00dd97: lea      rdx, [rsp + 0xf8]
+00dd9f: mov      rcx, rax
+00dda2: call     0x1800025a0
+00dda7: mov      rax, qword ptr [rax]
+00ddaa: mov      qword ptr [rsp + 0x270], rax
+00ddb2: mov      edx, 8
+00ddb7: lea      rcx, [rsp + 0x2b0]
+00ddbf: call     0x180002020
+00ddc4: lea      rcx, [rsp + 0x270]
+00ddcc: call     0x180002040
+00ddd1: lea      r8, [rip + 0x29ad0]
+00ddd8: lea      rdx, [rsp + 0x2b0]
+00dde0: mov      rcx, rax
+00dde3: call     0x1800025a0
+00dde8: lea      rcx, [rsp + 0x2b0]
+00ddf0: call     0x180002040
+00ddf5: mov      edx, dword ptr [rsp + 0x2c]
+00ddf9: mov      rcx, rax
+00ddfc: call     0x1800026d0
+00de01: mov      edx, 8
+00de06: lea      rcx, [rsp + 0x2a8]
+00de0e: call     0x180002020
+00de13: lea      rcx, [rsp + 0x270]
+00de1b: call     0x180002040
+00de20: lea      r8, [rip + 0x29a91]
+00de27: lea      rdx, [rsp + 0x2a8]
+00de2f: mov      rcx, rax
+00de32: call     0x1800025a0
+00de37: lea      rcx, [rsp + 0x2a8]
+00de3f: call     0x180002040
+00de44: mov      edx, 1
+00de49: mov      rcx, rax
+00de4c: call     0x1800026d0
+00de51: mov      edx, 8
+00de56: lea      rcx, [rsp + 0x290]
+00de5e: call     0x180002020
+00de63: lea      rcx, [rsp + 0x290]
+00de6b: call     0x180001fa0
+00de70: nop      
+00de71: lea      rcx, [rsp + 0x240]
+00de79: call     0x180002040
+00de7e: lea      r8, [rip + 0x29a43]
+00de85: lea      rdx, [rsp + 0xe8]
+00de8d: mov      rcx, rax
+00de90: call     0x1800025a0
+00de95: mov      rax, qword ptr [rax]
+00de98: mov      qword ptr [rsp + 0x290], rax
+00dea0: mov      dword ptr [rsp + 0x28], 0
+00dea8: jmp      0x18000deb4
+00deaa: mov      eax, dword ptr [rsp + 0x28]
+00deae: inc      eax
+00deb0: mov      dword ptr [rsp + 0x28], eax
+00deb4: mov      eax, dword ptr [rsp + 0x2c]
+00deb8: cmp      dword ptr [rsp + 0x28], eax
+00debc: jge      0x18000df58
+00dec2: mov      edx, 8
+00dec7: lea      rcx, [rsp + 0x2a0]
+00decf: call     0x180002020
+00ded4: lea      rcx, [rsp + 0x2a0]
+00dedc: call     0x180001fa0
+00dee1: mov      r8d, dword ptr [rsp + 0x28]
+00dee6: lea      rdx, [rsp + 0x300]
+00deee: mov      rcx, qword ptr [rsp + 0x360]
+00def6: call     0x18000ef20
+00defb: nop      
+00defc: lea      rcx, [rsp + 0x300]
+00df04: call     0x180003350
+00df09: mov      qword ptr [rsp + 0x78], rax
+00df0e: lea      rcx, [rsp + 0x290]
+00df16: call     0x180002040
+00df1b: mov      rcx, qword ptr [rsp + 0x78]
+00df20: mov      r9, rcx
+00df23: lea      r8, [rip + 0x299b6]
+00df2a: lea      rdx, [rsp + 0x138]
+00df32: mov      rcx, rax
+00df35: call     0x1800024a0
+00df3a: mov      rax, qword ptr [rax]
+00df3d: mov      qword ptr [rsp + 0x2a0], rax
+00df45: lea      rcx, [rsp + 0x300]
+00df4d: call     0x180003420
+00df52: nop      
+00df53: jmp      0x18000deaa
+00df58: cmp      qword ptr [rip + 0x321f8], 0
+00df60: je       0x18000df98
+00df62: movzx    eax, byte ptr [rip + 0x321c4]
+00df69: movzx    ecx, byte ptr [rip + 0x321bc]
+00df70: add      eax, ecx
+00df72: mov      edx, eax
+00df74: mov      rcx, qword ptr [rip + 0x321dd]
+00df7b: call     0x18000cd30
+00df80: mov      qword ptr [rip + 0x321cd], 0
+00df8b: lea      rcx, [rip + 0x2995e]
+00df92: call     0x18000c690
+00df97: nop      
+00df98: mov      edx, 0x18
+00df9d: lea      rcx, [rsp + 0x258]
+00dfa5: call     0x180002020
+00dfaa: lea      rdx, [rip + 0x321ff]
+00dfb1: lea      rcx, [rsp + 0x258]
+00dfb9: call     0x18000f330
+00dfbe: nop      
+00dfbf: mov      edx, 8
+00dfc4: lea      rcx, [rsp + 0x288]
+00dfcc: call     0x180002020
+00dfd1: lea      rcx, [rsp + 0x288]
+00dfd9: call     0x180001fa0
+00dfde: nop      
+00dfdf: lea      rcx, [rsp + 0x230]
+00dfe7: call     0x180002040
+00dfec: lea      r8, [rip + 0x29945]
+00dff3: lea      rdx, [rsp + 0x130]
+00dffb: mov      rcx, rax
+00dffe: call     0x1800025a0
+00e003: mov      rax, qword ptr [rax]
+00e006: mov      qword ptr [rsp + 0x288], rax
+00e00e: mov      qword ptr [rsp + 0x20], 0
+00e017: jmp      0x18000e026
+00e019: mov      rax, qword ptr [rsp + 0x20]
+00e01e: inc      rax
+00e021: mov      qword ptr [rsp + 0x20], rax
+00e026: lea      rcx, [rsp + 0x258]
+00e02e: call     0x18000f2b0
+00e033: cmp      qword ptr [rsp + 0x20], rax
+00e038: jae      0x18000e64f
+00e03e: mov      edx, 8
+00e043: lea      rcx, [rsp + 0x228]
+00e04b: call     0x180002020
+00e050: lea      rcx, [rsp + 0x288]
+00e058: call     0x180002040
+00e05d: lea      r8, [rip + 0x298fc]
+00e064: lea      rdx, [rsp + 0x228]
+00e06c: mov      rcx, rax
+00e06f: call     0x1800021e0
+00e074: mov      edx, 8
+00e079: lea      rcx, [rsp + 0x298]
+00e081: call     0x180002020
+00e086: lea      rcx, [rsp + 0x298]
+00e08e: call     0x180001fa0
+00e093: nop      
+00e094: mov      rdx, qword ptr [rsp + 0x20]
+00e099: lea      rcx, [rsp + 0x258]
+00e0a1: call     0x18000f280
+00e0a6: mov      rcx, rax
+00e0a9: call     0x180003350
+00e0ae: mov      qword ptr [rsp + 0x80], rax
+00e0b6: lea      rcx, [rsp + 0x228]
+00e0be: call     0x180002040
+00e0c3: mov      rcx, qword ptr [rsp + 0x80]
+00e0cb: mov      r9, rcx
+00e0ce: lea      r8, [rip + 0x2989b]
+00e0d5: lea      rdx, [rsp + 0x120]
+00e0dd: mov      rcx, rax
+00e0e0: call     0x1800024a0
+00e0e5: mov      rax, qword ptr [rax]
+00e0e8: mov      qword ptr [rsp + 0x298], rax
+00e0f0: mov      edx, 8
+00e0f5: lea      rcx, [rsp + 0x280]
+00e0fd: call     0x180002020
+00e102: lea      rcx, [rsp + 0x280]
+00e10a: call     0x180001fa0
+00e10f: nop      
+00e110: mov      rdx, qword ptr [rsp + 0x20]
+00e115: lea      rcx, [rsp + 0x258]
+00e11d: call     0x18000f280
+00e122: mov      rdx, qword ptr [rax + 0x20]
+00e126: lea      rcx, [rsp + 0x1a0]
+00e12e: call     0x18000cc60
+00e133: mov      qword ptr [rsp + 0x88], rax
+00e13b: mov      rax, qword ptr [rsp + 0x88]
+00e143: mov      qword ptr [rsp + 0x90], rax
+00e14b: mov      rcx, qword ptr [rsp + 0x90]
+00e153: call     0x180003350
+00e158: mov      qword ptr [rsp + 0x98], rax
+00e160: lea      rcx, [rsp + 0x228]
+00e168: call     0x180002040
+00e16d: mov      rcx, qword ptr [rsp + 0x98]
+00e175: mov      r9, rcx
+00e178: lea      r8, [rip + 0x297fd]
+00e17f: lea      rdx, [rsp + 0x128]
+00e187: mov      rcx, rax
+00e18a: call     0x1800024a0
+00e18f: mov      rax, qword ptr [rax]
+00e192: mov      qword ptr [rsp + 0x280], rax
+00e19a: lea      rcx, [rsp + 0x1a0]
+00e1a2: call     0x180003420
+00e1a7: nop      
+00e1a8: mov      edx, 8
+00e1ad: lea      rcx, [rsp + 0x2d8]
+00e1b5: call     0x180002020
+00e1ba: lea      rcx, [rsp + 0x2d8]
+00e1c2: call     0x180001fa0
+00e1c7: nop      
+00e1c8: mov      rdx, qword ptr [rsp + 0x20]
+00e1cd: lea      rcx, [rsp + 0x258]
+00e1d5: call     0x18000f280
+00e1da: movzx    eax, byte ptr [rax + 0x50]
+00e1de: mov      edx, eax
+00e1e0: lea      rcx, [rsp + 0x1c0]
+00e1e8: call     0x18000cc20
+00e1ed: mov      qword ptr [rsp + 0xa8], rax
+00e1f5: mov      rax, qword ptr [rsp + 0xa8]
+00e1fd: mov      qword ptr [rsp + 0xb0], rax
+00e205: mov      rcx, qword ptr [rsp + 0xb0]
+00e20d: call     0x180003350
+00e212: mov      qword ptr [rsp + 0xb8], rax
+00e21a: lea      rcx, [rsp + 0x228]
+00e222: call     0x180002040
+00e227: mov      rcx, qword ptr [rsp + 0xb8]
+00e22f: mov      r9, rcx
+00e232: lea      r8, [rip + 0x2974f]
+00e239: lea      rdx, [rsp + 0x140]
+00e241: mov      rcx, rax
+00e244: call     0x1800024a0
+00e249: mov      rax, qword ptr [rax]
+00e24c: mov      qword ptr [rsp + 0x280], rax
+00e254: lea      rcx, [rsp + 0x1c0]
+00e25c: call     0x180003420
+00e261: nop      
+00e262: mov      edx, 8
+00e267: lea      rcx, [rsp + 0x220]
+00e26f: call     0x180002020
+00e274: lea      rcx, [rsp + 0x220]
+00e27c: call     0x180001fa0
+00e281: nop      
+00e282: mov      rdx, qword ptr [rsp + 0x20]
+00e287: lea      rcx, [rsp + 0x258]
+00e28f: call     0x18000f280
+00e294: movzx    eax, byte ptr [rax + 0x51]
+00e298: mov      edx, eax
+00e29a: lea      rcx, [rsp + 0x1e0]
+00e2a2: call     0x18000cc20
+00e2a7: mov      qword ptr [rsp + 0xc0], rax
+00e2af: mov      rax, qword ptr [rsp + 0xc0]
+00e2b7: mov      qword ptr [rsp + 0xc8], rax
+00e2bf: mov      rcx, qword ptr [rsp + 0xc8]
+00e2c7: call     0x180003350
+00e2cc: mov      qword ptr [rsp + 0xd0], rax
+00e2d4: lea      rcx, [rsp + 0x228]
+00e2dc: call     0x180002040
+00e2e1: mov      rcx, qword ptr [rsp + 0xd0]
+00e2e9: mov      r9, rcx
+00e2ec: lea      r8, [rip + 0x296b5]
+00e2f3: lea      rdx, [rsp + 0x148]
+00e2fb: mov      rcx, rax
+00e2fe: call     0x1800024a0
+00e303: mov      rax, qword ptr [rax]
+00e306: mov      qword ptr [rsp + 0x220], rax
+00e30e: lea      rcx, [rsp + 0x1e0]
+00e316: call     0x180003420
+00e31b: nop      
+00e31c: mov      rdx, qword ptr [rsp + 0x20]
+00e321: lea      rcx, [rsp + 0x258]
+00e329: call     0x18000f280
+00e32e: movzx    eax, byte ptr [rax + 0x53]
+00e332: mov      edx, eax
+00e334: lea      rcx, [rsp + 0x200]
+00e33c: call     0x18000cc20
+00e341: mov      qword ptr [rsp + 0xd8], rax
+00e349: mov      rax, qword ptr [rsp + 0xd8]
+00e351: mov      qword ptr [rsp + 0xe0], rax
+00e359: mov      rcx, qword ptr [rsp + 0xe0]
+00e361: call     0x180003350
+00e366: mov      qword ptr [rsp + 0xa0], rax
+00e36e: lea      rcx, [rsp + 0x228]
+00e376: call     0x180002040
+00e37b: mov      rcx, qword ptr [rsp + 0xa0]
+00e383: mov      r9, rcx
+00e386: lea      r8, [rip + 0x29643]
+00e38d: lea      rdx, [rsp + 0x150]
+00e395: mov      rcx, rax
+00e398: call     0x1800024a0
+00e39d: mov      rax, qword ptr [rax]
+00e3a0: mov      qword ptr [rsp + 0x220], rax
+00e3a8: lea      rcx, [rsp + 0x200]
+00e3b0: call     0x180003420
+00e3b5: nop      
+00e3b6: mov      rdx, qword ptr [rsp + 0x20]
+00e3bb: lea      rcx, [rsp + 0x258]
+00e3c3: call     0x18000f280
+00e3c8: movzx    eax, byte ptr [rax + 0x52]
+00e3cc: test     eax, eax
+00e3ce: je       0x18000e4bc
+00e3d4: mov      edx, 8
+00e3d9: lea      rcx, [rsp + 0x250]
+00e3e1: call     0x180002020
+00e3e6: lea      rcx, [rsp + 0x250]
+00e3ee: call     0x180001fa0
+00e3f3: nop      
+00e3f4: lea      rcx, [rsp + 0x220]
+00e3fc: call     0x180002040
+00e401: lea      r8, [rip + 0x295e8]
+00e408: lea      rdx, [rsp + 0x158]
+00e410: mov      rcx, rax
+00e413: call     0x180002560
+00e418: mov      rax, qword ptr [rax]
+00e41b: mov      qword ptr [rsp + 0x250], rax
+00e423: mov      rdx, qword ptr [rsp + 0x20]
+00e428: lea      rcx, [rsp + 0x258]
+00e430: call     0x18000f280
+00e435: mov      qword ptr [rsp + 0x50], rax
+00e43a: lea      rcx, [rsp + 0x250]
+00e442: call     0x180002040
+00e447: mov      rcx, qword ptr [rsp + 0x50]
+00e44c: mov      edx, dword ptr [rcx + 0x30]
+00e44f: mov      rcx, rax
+00e452: call     0x1800026d0
+00e457: nop      
+00e458: lea      rcx, [rsp + 0x220]
+00e460: call     0x180002040
+00e465: lea      r8, [rip + 0x2958c]
+00e46c: lea      rdx, [rsp + 0x160]
+00e474: mov      rcx, rax
+00e477: call     0x180002560
+00e47c: mov      rax, qword ptr [rax]
+00e47f: mov      qword ptr [rsp + 0x250], rax
+00e487: mov      rdx, qword ptr [rsp + 0x20]
+00e48c: lea      rcx, [rsp + 0x258]
+00e494: call     0x18000f280
+00e499: mov      qword ptr [rsp + 0x48], rax
+00e49e: lea      rcx, [rsp + 0x250]
+00e4a6: call     0x180002040
+00e4ab: mov      rcx, qword ptr [rsp + 0x48]
+00e4b0: mov      edx, dword ptr [rcx + 0x38]
+00e4b3: mov      rcx, rax
+00e4b6: call     0x1800026d0
+00e4bb: nop      
+00e4bc: mov      rdx, qword ptr [rsp + 0x20]
+00e4c1: lea      rcx, [rsp + 0x258]
+00e4c9: call     0x18000f280
+00e4ce: movzx    eax, byte ptr [rax + 0x53]
+00e4d2: mov      edx, eax
+00e4d4: lea      rcx, [rsp + 0x180]
+00e4dc: call     0x18000cc20
+00e4e1: mov      qword ptr [rsp + 0x38], rax
+00e4e6: mov      rax, qword ptr [rsp + 0x38]
+00e4eb: mov      qword ptr [rsp + 0x70], rax
+00e4f0: mov      rcx, qword ptr [rsp + 0x70]
+00e4f5: call     0x180003350
+00e4fa: mov      qword ptr [rsp + 0x68], rax
+00e4ff: lea      rcx, [rsp + 0x228]
+00e507: call     0x180002040
+00e50c: mov      rcx, qword ptr [rsp + 0x68]
+00e511: mov      r9, rcx
+00e514: lea      r8, [rip + 0x294e5]
+00e51b: lea      rdx, [rsp + 0x168]
+00e523: mov      rcx, rax
+00e526: call     0x1800024a0
+00e52b: mov      rax, qword ptr [rax]
+00e52e: mov      qword ptr [rsp + 0x220], rax
+00e536: lea      rcx, [rsp + 0x180]
+00e53e: call     0x180003420
+00e543: nop      
+00e544: mov      rdx, qword ptr [rsp + 0x20]
+00e549: lea      rcx, [rsp + 0x258]
+00e551: call     0x18000f280
+00e556: movzx    eax, byte ptr [rax + 0x53]
+00e55a: test     eax, eax
+00e55c: je       0x18000e64a
+00e562: mov      edx, 8
+00e567: lea      rcx, [rsp + 0x238]
+00e56f: call     0x180002020
+00e574: lea      rcx, [rsp + 0x238]
+00e57c: call     0x180001fa0
+00e581: nop      
+00e582: lea      rcx, [rsp + 0x220]
+00e58a: call     0x180002040
+00e58f: lea      r8, [rip + 0x29492]
+00e596: lea      rdx, [rsp + 0x170]
+00e59e: mov      rcx, rax
+00e5a1: call     0x180002560
+00e5a6: mov      rax, qword ptr [rax]
+00e5a9: mov      qword ptr [rsp + 0x238], rax
+00e5b1: mov      rdx, qword ptr [rsp + 0x20]
+00e5b6: lea      rcx, [rsp + 0x258]
+00e5be: call     0x18000f280
+00e5c3: mov      qword ptr [rsp + 0x60], rax
+00e5c8: lea      rcx, [rsp + 0x238]
+00e5d0: call     0x180002040
+00e5d5: mov      rcx, qword ptr [rsp + 0x60]
+00e5da: mov      edx, dword ptr [rcx + 0x40]
+00e5dd: mov      rcx, rax
+00e5e0: call     0x1800026d0
+00e5e5: nop      
+00e5e6: lea      rcx, [rsp + 0x220]
+00e5ee: call     0x180002040
+00e5f3: lea      r8, [rip + 0x29436]
+00e5fa: lea      rdx, [rsp + 0x178]
+00e602: mov      rcx, rax
+00e605: call     0x180002560
+00e60a: mov      rax, qword ptr [rax]
+00e60d: mov      qword ptr [rsp + 0x238], rax
+00e615: mov      rdx, qword ptr [rsp + 0x20]
+00e61a: lea      rcx, [rsp + 0x258]
+00e622: call     0x18000f280
+00e627: mov      qword ptr [rsp + 0x58], rax
+00e62c: lea      rcx, [rsp + 0x238]
+00e634: call     0x180002040
+00e639: mov      rcx, qword ptr [rsp + 0x58]
+00e63e: mov      edx, dword ptr [rcx + 0x48]
+00e641: mov      rcx, rax
+00e644: call     0x1800026d0
+00e649: nop      
+00e64a: jmp      0x18000e019
+00e64f: lea      rdx, [rsp + 0x2e0]
+00e657: lea      rcx, [rsp + 0x2c8]
+00e65f: call     0x180003110
+00e664: nop      
+00e665: lea      rcx, [rsp + 0x2e0]
+00e66d: call     0x18000f450
+00e672: test     rax, rax
+00e675: jbe      0x18000e698
+00e677: lea      rcx, [rsp + 0x2e0]
+00e67f: call     0x180003350
+00e684: mov      rcx, rax
+00e687: call     qword ptr [rip + 0x1fc93]
+00e68d: mov      rcx, qword ptr [rsp + 0x368]
+00e695: mov      qword ptr [rcx], rax
+00e698: mov      rcx, qword ptr [rsp + 0x360]
+00e6a0: call     0x18000ebf0
+00e6a5: nop      
+00e6a6: mov      dword ptr [rsp + 0x30], 0
+00e6ae: lea      rcx, [rsp + 0x258]
+00e6b6: call     0x18000f310
+00e6bb: nop      
+00e6bc: lea      rcx, [rsp + 0x320]
+00e6c4: call     0x180003420
+00e6c9: nop      
+00e6ca: lea      rcx, [rsp + 0x2c8]
+00e6d2: call     0x180002ea0
+00e6d7: nop      
+00e6d8: lea      rcx, [rsp + 0x2e0]
+00e6e0: call     0x180003420
+00e6e5: mov      eax, dword ptr [rsp + 0x30]
+00e6e9: mov      rcx, qword ptr [rsp + 0x340]
+00e6f1: xor      rcx, rsp
+00e6f4: call     0x180012220
+00e6f9: add      rsp, 0x358
+00e700: ret      

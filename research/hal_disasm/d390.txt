@@ -1,0 +1,25 @@
+﻿FUNC d390-d3f4 callers=['eaa0'] calls=['c690']
+  REF 54210 iat 'KERNEL32.dll!CreateFileA'
+  REF 54229 iat 'KERNEL32.dll!GetLastError'
+  REF 54237 string '[StcMcuMBLight - CreateDevice]: CreateFile failed: %d'
+00d390: mov      qword ptr [rsp + 8], rcx
+00d395: sub      rsp, 0x58
+00d399: mov      qword ptr [rsp + 0x30], 0
+00d3a2: mov      dword ptr [rsp + 0x28], 0x40000000
+00d3aa: mov      dword ptr [rsp + 0x20], 4
+00d3b2: xor      r9d, r9d
+00d3b5: xor      r8d, r8d
+00d3b8: mov      edx, 0xc0000000
+00d3bd: mov      rcx, qword ptr [rsp + 0x60]
+00d3c2: call     qword ptr [rip + 0x20c98]
+00d3c8: mov      qword ptr [rsp + 0x40], rax
+00d3cd: cmp      qword ptr [rsp + 0x40], -1
+00d3d3: jne      0x18000d3ea
+00d3d5: call     qword ptr [rip + 0x20c7d]
+00d3db: mov      edx, eax
+00d3dd: lea      rcx, [rip + 0x2a0fc]
+00d3e4: call     0x18000c690
+00d3e9: nop      
+00d3ea: mov      rax, qword ptr [rsp + 0x40]
+00d3ef: add      rsp, 0x58
+00d3f3: ret      

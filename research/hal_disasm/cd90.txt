@@ -1,0 +1,84 @@
+﻿FUNC cd90-cef4 callers=['eaa0'] calls=['c690', 'c7a0', 'cd30']
+  REF 52691 string '[StcMcuMBLight - createLedLocations]: Memory allocation for g_MyLedLoaction failed'
+  REF 52744 string 'MX MB Led Location %d'
+  REF 52866 string '[StcMcuMBLight - createLedLocations]: Memory allocation for g_MyLedLoaction[%d] failed'
+00cd90: mov      dword ptr [rsp + 8], ecx
+00cd94: sub      rsp, 0x58
+00cd98: movsxd   rax, dword ptr [rsp + 0x60]
+00cd9d: mov      qword ptr [rsp + 0x30], rax
+00cda2: mov      eax, 8
+00cda7: mov      rcx, qword ptr [rsp + 0x30]
+00cdac: mul      rcx
+00cdaf: mov      rcx, 0xffffffffffffffff
+00cdb6: cmovb    rax, rcx
+00cdba: mov      rcx, rax
+00cdbd: call     0x18001f060
+00cdc2: mov      qword ptr [rip + 0x3338f], rax
+00cdc9: cmp      qword ptr [rip + 0x33387], 0
+00cdd1: jne      0x18000cde6
+00cdd3: lea      rcx, [rip + 0x2a526]
+00cdda: call     0x18000c690
+00cddf: xor      eax, eax
+00cde1: jmp      0x18000ceef
+00cde6: mov      dword ptr [rsp + 0x20], 0
+00cdee: jmp      0x18000cdfa
+00cdf0: mov      eax, dword ptr [rsp + 0x20]
+00cdf4: inc      eax
+00cdf6: mov      dword ptr [rsp + 0x20], eax
+00cdfa: mov      eax, dword ptr [rsp + 0x60]
+00cdfe: cmp      dword ptr [rsp + 0x20], eax
+00ce02: jge      0x18000ceea
+00ce08: lea      rax, [rip + 0x2a549]
+00ce0f: mov      qword ptr [rsp + 0x28], rax
+00ce14: mov      eax, dword ptr [rsp + 0x20]
+00ce18: inc      eax
+00ce1a: mov      r9d, eax
+00ce1d: mov      r8, qword ptr [rsp + 0x28]
+00ce22: xor      edx, edx
+00ce24: xor      ecx, ecx
+00ce26: call     0x18000c7a0
+00ce2b: inc      eax
+00ce2d: mov      dword ptr [rsp + 0x24], eax
+00ce31: movsxd   rax, dword ptr [rsp + 0x24]
+00ce36: mov      qword ptr [rsp + 0x38], rax
+00ce3b: mov      eax, 2
+00ce40: mov      rcx, qword ptr [rsp + 0x38]
+00ce45: mul      rcx
+00ce48: mov      rcx, 0xffffffffffffffff
+00ce4f: cmovb    rax, rcx
+00ce53: mov      rcx, rax
+00ce56: call     0x18001f060
+00ce5b: movsxd   rcx, dword ptr [rsp + 0x20]
+00ce60: mov      rdx, qword ptr [rip + 0x332f1]
+00ce67: mov      qword ptr [rdx + rcx*8], rax
+00ce6b: movsxd   rax, dword ptr [rsp + 0x20]
+00ce70: mov      rcx, qword ptr [rip + 0x332e1]
+00ce77: cmp      qword ptr [rcx + rax*8], 0
+00ce7c: jne      0x18000ceaf
+00ce7e: mov      edx, dword ptr [rsp + 0x20]
+00ce82: lea      rcx, [rip + 0x2a507]
+00ce89: call     0x18000c690
+00ce8e: mov      edx, dword ptr [rsp + 0x20]
+00ce92: mov      rcx, qword ptr [rip + 0x332bf]
+00ce99: call     0x18000cd30
+00ce9e: mov      qword ptr [rip + 0x332af], 0
+00cea9: xor      eax, eax
+00ceab: jmp      0x18000ceef
+00cead: jmp      0x18000cee5
+00ceaf: mov      eax, dword ptr [rsp + 0x20]
+00ceb3: inc      eax
+00ceb5: movsxd   rcx, dword ptr [rsp + 0x24]
+00ceba: movsxd   rdx, dword ptr [rsp + 0x20]
+00cebf: mov      qword ptr [rsp + 0x40], rdx
+00cec4: mov      r9d, eax
+00cec7: mov      r8, qword ptr [rsp + 0x28]
+00cecc: mov      rdx, rcx
+00cecf: mov      rax, qword ptr [rip + 0x33282]
+00ced6: mov      rcx, qword ptr [rsp + 0x40]
+00cedb: mov      rcx, qword ptr [rax + rcx*8]
+00cedf: call     0x18000c7a0
+00cee4: nop      
+00cee5: jmp      0x18000cdf0
+00ceea: mov      eax, 1
+00ceef: add      rsp, 0x58
+00cef3: ret      

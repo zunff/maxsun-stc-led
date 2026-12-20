@@ -1,0 +1,73 @@
+﻿FUNC eaa0-ebe9 callers=['d7f0'] calls=['c690', 'cd30', 'cd90', 'd390', 'd400', 'ebf0', 'ec10']
+  REF 60106 string '[StcMcuMBLight - Init]: Enter Mutex Lock Failed'
+  REF 60136 string '\\\\.\\STC0001'
+  REF 60165 string '[StcMcuMBLight - Init]: Failed to Open Device, try the old device'
+  REF 60177 string '\\\\.\\MXLC0001'
+  REF 60234 string "[StcMcuMBLight - Init]: I2C MCU 0x43 Doesn't Exist"
+  REF 60286 string '[StcMcuMBLight - Init]: Failed to initialize LED locations.'
+  REF 60362 string '[StcMcuMBLight - Init]: Leave Mutex, hr =%d'
+00eaa0: mov      dword ptr [rsp + 0x18], r8d
+00eaa5: mov      qword ptr [rsp + 0x10], rdx
+00eaaa: mov      qword ptr [rsp + 8], rcx
+00eaaf: sub      rsp, 0x38
+00eab3: mov      dword ptr [rsp + 0x20], 0
+00eabb: mov      rcx, qword ptr [rsp + 0x40]
+00eac0: call     0x18000ec10
+00eac5: cmp      eax, 1
+00eac8: jne      0x18000eae8
+00eaca: lea      rcx, [rip + 0x29137]
+00ead1: call     0x18000c690
+00ead6: mov      dword ptr [rsp + 0x20], 1
+00eade: jmp      0x18000ebc6
+00eae3: jmp      0x18000ebc6
+00eae8: lea      rcx, [rip + 0x29151]
+00eaef: call     0x18000d390
+00eaf4: mov      qword ptr [rip + 0x31675], rax
+00eafb: cmp      qword ptr [rip + 0x3166d], -1
+00eb03: jne      0x18000eb40
+00eb05: lea      rcx, [rip + 0x29144]
+00eb0c: call     0x18000c690
+00eb11: lea      rcx, [rip + 0x29180]
+00eb18: call     0x18000d390
+00eb1d: mov      qword ptr [rip + 0x3164c], rax
+00eb24: cmp      qword ptr [rip + 0x31644], -1
+00eb2c: jne      0x18000eb40
+00eb2e: mov      dword ptr [rsp + 0x20], 1
+00eb36: jmp      0x18000ebc6
+00eb3b: jmp      0x18000ebc6
+00eb40: call     0x18000d400
+00eb45: cmp      eax, 1
+00eb48: je       0x18000eb62
+00eb4a: lea      rcx, [rip + 0x29157]
+00eb51: call     0x18000c690
+00eb56: mov      dword ptr [rsp + 0x20], 1
+00eb5e: jmp      0x18000ebc6
+00eb60: jmp      0x18000ebc6
+00eb62: movzx    eax, byte ptr [rip + 0x315c4]
+00eb69: movzx    ecx, byte ptr [rip + 0x315bc]
+00eb70: add      eax, ecx
+00eb72: mov      ecx, eax
+00eb74: call     0x18000cd90
+00eb79: cmp      eax, 1
+00eb7c: je       0x18000ebc6
+00eb7e: lea      rcx, [rip + 0x2915b]
+00eb85: call     0x18000c690
+00eb8a: nop      
+00eb8b: cmp      qword ptr [rip + 0x315c5], 0
+00eb93: je       0x18000ebbe
+00eb95: movzx    eax, byte ptr [rip + 0x31591]
+00eb9c: movzx    ecx, byte ptr [rip + 0x31589]
+00eba3: add      eax, ecx
+00eba5: mov      edx, eax
+00eba7: mov      rcx, qword ptr [rip + 0x315aa]
+00ebae: call     0x18000cd30
+00ebb3: mov      qword ptr [rip + 0x3159a], 0
+00ebbe: mov      dword ptr [rsp + 0x20], 1
+00ebc6: mov      edx, dword ptr [rsp + 0x20]
+00ebca: lea      rcx, [rip + 0x2914f]
+00ebd1: call     0x18000c690
+00ebd6: mov      rcx, qword ptr [rsp + 0x40]
+00ebdb: call     0x18000ebf0
+00ebe0: mov      eax, dword ptr [rsp + 0x20]
+00ebe4: add      rsp, 0x38
+00ebe8: ret      

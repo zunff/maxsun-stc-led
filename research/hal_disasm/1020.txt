@@ -1,0 +1,10 @@
+﻿FUNC 1020-1044 callers=[] calls=[]
+  REF 4132 string 'MAXSUN_IsSupported'
+  REF 4146 iat 'KERNEL32.dll!GetProcAddress'
+001020: sub      rsp, 0x28
+001024: lea      rdx, [rip + 0x3626d]
+00102b: mov      rcx, qword ptr [rip + 0x3f14e]
+001032: call     qword ptr [rip + 0x2d050]
+001038: mov      qword ptr [rip + 0x3f149], rax
+00103f: add      rsp, 0x28
+001043: ret      

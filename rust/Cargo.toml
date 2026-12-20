@@ -1,0 +1,16 @@
+[package]
+name = "stc-led"
+version = "0.2.0"
+edition = "2021"
+description = "Minimal user-mode controller for the Maxsun STC motherboard ARGB MCU"
+publish = false
+
+[[bin]]
+name = "stc-led"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+strip = true
+lto = "thin"
+panic = "abort"

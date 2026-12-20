@@ -1,0 +1,150 @@
+﻿
+Dump of file C:\code\maxsun-fan-led\extracted\stc-hal-admin-x64\MaxSun\LightControlModule\Aac_StcMcuMBLight\AacHal_x64.dll
+
+File Type: DLL
+
+  Section contains the following imports:
+
+    KERNEL32.dll
+             18002E048 Import Address Table
+             18003C7E0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          D8 CreateEventW
+                         5C7 Sleep
+                         28C GetLastError
+                          DD CreateFileA
+                         55B SetEvent
+                         4E5 ReleaseMutex
+                         3F6 LoadLibraryW
+                         2C6 GetOverlappedResult
+                         2DC GetProcAddress
+                         2A0 GetModuleFileNameW
+                         65E WriteConsoleW
+                         624 WaitForSingleObject
+                          F5 CreateMutexW
+                         140 DeviceIoControl
+                         65F WriteFile
+                         4A8 ReadFile
+                         449 OutputDebugStringA
+                         64B WideCharToMultiByte
+                          9C CloseHandle
+                         422 MultiByteToWideChar
+                         382 HeapReAlloc
+                         384 HeapSize
+                          E5 CreateFileW
+                         1C7 FlushFileBuffers
+                         228 GetConsoleOutputCP
+                         592 SetStdHandle
+                         307 GetStringTypeW
+                         2E3 GetProcessHeap
+                         508 RtlCaptureContext
+                         510 RtlLookupFunctionEntry
+                         517 RtlVirtualUnwind
+                         5FA UnhandledExceptionFilter
+                         5B7 SetUnhandledExceptionFilter
+                         240 GetCurrentProcess
+                         5D7 TerminateProcess
+                         3B7 IsProcessorFeaturePresent
+                         3AF IsDebuggerPresent
+                         300 GetStartupInfoW
+                         2A4 GetModuleHandleW
+                         480 QueryPerformanceCounter
+                         241 GetCurrentProcessId
+                         245 GetCurrentThreadId
+                         319 GetSystemTimeAsFileTime
+                         399 InitializeSListHead
+                         401 LocalFree
+                         516 RtlUnwindEx
+                         512 RtlPcToFileHeader
+                         497 RaiseException
+                         39D InterlockedFlushSList
+                         577 SetLastError
+                         152 EncodePointer
+                         156 EnterCriticalSection
+                         3EF LeaveCriticalSection
+                         12E DeleteCriticalSection
+                         395 InitializeCriticalSectionAndSpinCount
+                         5E9 TlsAlloc
+                         5EB TlsGetValue
+                         5ED TlsSetValue
+                         5EA TlsFree
+                         1D3 FreeLibrary
+                         3F5 LoadLibraryExW
+                         185 ExitProcess
+                         2A3 GetModuleHandleExW
+                         37F HeapFree
+                         37B HeapAlloc
+                         302 GetStdHandle
+                         279 GetFileType
+                         568 SetFilePointerEx
+                         224 GetConsoleMode
+                         277 GetFileSizeEx
+                         1C1 FlsAlloc
+                         1C3 FlsGetValue
+                         1C5 FlsSetValue
+                         1C2 FlsFree
+                         396 InitializeCriticalSectionEx
+                         619 VirtualProtect
+                         3E3 LCMapStringW
+                         19C FindClose
+                         1A2 FindFirstFileExW
+                         1B3 FindNextFileW
+                         3BD IsValidCodePage
+                         1DA GetACP
+                         2C5 GetOEMCP
+                         1E9 GetCPInfo
+                         1FE GetCommandLineA
+                         1FF GetCommandLineW
+                         261 GetEnvironmentStringsW
+                         1D2 FreeEnvironmentStringsW
+
+    ADVAPI32.dll
+             18002E000 Import Address Table
+             18003C798 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         269 RegDeleteKeyW
+                         25E RegCreateKeyExW
+                         274 RegEnumKeyExW
+                         2A3 RegSetValueExW
+                         286 RegOpenKeyExW
+                         2E2 SetSecurityDescriptorDacl
+                         17A InitializeSecurityDescriptor
+                         255 RegCloseKey
+
+    ole32.dll
+             18002E338 Import Address Table
+             18003CAD0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          8C CoTaskMemFree
+                          2B CoCreateInstance
+                          87 CoSetProxyBlanket
+                          61 CoInitializeEx
+                          91 CoUninitialize
+                         20E StringFromCLSID
+
+    OLEAUT32.dll
+             18002E310 Import Address Table
+             18003CAA8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                             Ordinal     6
+                             Ordinal     9
+                             Ordinal     2
+                             Ordinal     8
+
+  Summary
+
+        3000 .data
+        1000 .fptable
+        3000 .pdata
+       10000 .rdata
+        1000 .reloc
+        1000 .rsrc
+       2D000 .text

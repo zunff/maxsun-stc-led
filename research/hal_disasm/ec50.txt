@@ -1,0 +1,39 @@
+﻿FUNC ec50-ecf3 callers=['d9d0'] calls=['12220']
+  REF 60530 iat 'ADVAPI32.dll!InitializeSecurityDescriptor'
+  REF 60552 iat 'ADVAPI32.dll!SetSecurityDescriptorDacl'
+  REF 60584 string 'Global\\StcMcu_MB_LIGHT_MUX'
+  REF 60598 iat 'KERNEL32.dll!CreateMutexW'
+  REF 60631 iat 'KERNEL32.dll!GetLastError'
+00ec50: mov      qword ptr [rsp + 8], rcx
+00ec55: sub      rsp, 0x78
+00ec59: mov      rax, qword ptr [rip + 0x2f3e0]
+00ec60: xor      rax, rsp
+00ec63: mov      qword ptr [rsp + 0x68], rax
+00ec68: mov      edx, 1
+00ec6d: lea      rcx, [rsp + 0x40]
+00ec72: call     qword ptr [rip + 0x1f3b8]
+00ec78: xor      r9d, r9d
+00ec7b: xor      r8d, r8d
+00ec7e: mov      edx, 1
+00ec83: lea      rcx, [rsp + 0x40]
+00ec88: call     qword ptr [rip + 0x1f39a]
+00ec8e: mov      dword ptr [rsp + 0x28], 0x18
+00ec96: mov      dword ptr [rsp + 0x38], 0
+00ec9e: lea      rax, [rsp + 0x40]
+00eca3: mov      qword ptr [rsp + 0x30], rax
+00eca8: lea      r8, [rip + 0x290a1]
+00ecaf: xor      edx, edx
+00ecb1: lea      rcx, [rsp + 0x28]
+00ecb6: call     qword ptr [rip + 0x1f3ec]
+00ecbc: mov      rcx, qword ptr [rsp + 0x80]
+00ecc4: mov      qword ptr [rcx + 0x20], rax
+00ecc8: mov      rax, qword ptr [rsp + 0x80]
+00ecd0: cmp      qword ptr [rax + 0x20], 0
+00ecd5: jne      0x18000ece1
+00ecd7: call     qword ptr [rip + 0x1f37b]
+00ecdd: mov      dword ptr [rsp + 0x20], eax
+00ece1: mov      rcx, qword ptr [rsp + 0x68]
+00ece6: xor      rcx, rsp
+00ece9: call     0x180012220
+00ecee: add      rsp, 0x78
+00ecf2: ret      
