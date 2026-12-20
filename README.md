@@ -311,4 +311,4 @@ Rust v0.2.0 是**一次性 CLI + 可选 REPL**，不是常驻后台服务：普�
 
 **磁盘占用（v0.2.0）：** `stc-led.exe` 为 186,368 字节（182 KiB）；本地 release 包 `dist/stc-led-v0.2.0-win-x64.zip` 为 92,845 字节（90.7 KiB），解压后 183.4 KiB。`rust/target` 构建缓存（约 9.4 MiB）和调研中间文件已清理，不随工具分发。没有安装器、后台服务或额外运行时依赖。
 
-**GitHub：** 仓库为 <https://github.com/zunff/maxsun-stc-led>（public）；Release v0.2.0：<https://github.com/zunff/maxsun-stc-led/releases/tag/v0.2.0>。
+**GitHub：** 仓库为 <https://github.com/zunff/maxsun-stc-led>（public）；Release v0.2.0：<https://github.com/zunff/maxsun-stc-led/releases/tag/v0.2.0>；发布资产 `stc-led-v0.2.0-win-x64.zip`（SHA-256 `af5ab083ac064b771af85ab774ce110bd0db37be04424883a7a44d6afa953430`）。
