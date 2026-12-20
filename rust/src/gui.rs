@@ -28,6 +28,7 @@ const TRAY_SHOW: &str = "show";
 const TRAY_OFF: &str = "off";
 const TRAY_RECONNECT: &str = "reconnect";
 const TRAY_QUIT: &str = "quit";
+const KEEPALIVE_INTERVAL: Duration = Duration::from_millis(500);
 
 const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 const RUN_VALUE: &str = "stc-led";
@@ -379,6 +380,7 @@ impl StcApp {
         let frame = cli::build_color_frame(self.counts.0, self.counts.1, color, None)?;
         cli::send_frame(device, &frame, false)?;
         self.last_color = Some(color);
+        self.next_health = Instant::now() + KEEPALIVE_INTERVAL;
         self.status = format!("已应用颜色 #{color:06X}");
         gui_log(&format!("applied color #{color:06X}"));
         self.update_tray_tooltip();
@@ -472,23 +474,30 @@ impl StcApp {
         self.update_tray_tooltip();
     }
 
-    fn health_check(&mut self, now: Instant) {
-        let result = match self.device.as_mut() {
-            Some(device) => cli::probe_with_open(device, false),
-            None => {
+    fn keepalive(&mut self, now: Instant) {
+        // Do not send the 1-byte probe periodically: on the STC MCU a probe
+        // while the LEDs are off can be visible as a short colour flash.
+        // Instead keep the last colour (including #000000) refreshed, which is
+        // also what the official service's worker loop effectively does.
+        let Some(color) = self.last_color else {
+            return;
+        };
+        let result = {
+            let Some(device) = self.device.as_mut() else {
                 self.mark_disconnected();
                 return;
+            };
+            match cli::build_color_frame(self.counts.0, self.counts.1, color, None) {
+                Ok(frame) => cli::send_frame(device, &frame, false),
+                Err(error) => Err(error),
             }
         };
         match result {
-            Ok(info) => {
-                self.counts = (info.count1, info.count2);
-                self.fw_version = Some(info.version);
-                self.connected = true;
-                self.next_health = now + Duration::from_secs(5);
-                self.update_tray_tooltip();
+            Ok(()) => {
+                self.next_health = now + KEEPALIVE_INTERVAL;
             }
             Err(_) => {
+                gui_log("keepalive failed; reconnecting");
                 self.status = "设备已断开，等待重连…".to_string();
                 self.mark_disconnected();
             }
@@ -560,7 +569,11 @@ impl StcApp {
             return;
         }
         let next = if self.connected {
-            Some(self.next_health)
+            if self.last_color.is_some() {
+                Some(self.next_health)
+            } else {
+                None
+            }
         } else {
             self.reconnect_at
         };
@@ -887,8 +900,8 @@ impl eframe::App for StcApp {
         let now = Instant::now();
         if !self.suspended {
             if self.connected {
-                if now >= self.next_health {
-                    self.health_check(now);
+                if self.last_color.is_some() && now >= self.next_health {
+                    self.keepalive(now);
                 }
             } else if let Some(at) = self.reconnect_at {
                 if now >= at {

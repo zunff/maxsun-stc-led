@@ -1,4 +1,4 @@
-# stc-led (Rust, v0.3.1)
+# stc-led (Rust, v0.3.2)
 
 Rust implementation of the Maxsun STC MCU ARGB controller for
 `MS-Challenger H610M-H V1 WIFI`.
@@ -79,6 +79,12 @@ adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
   so tray clicks and menu actions (including **退出**) were ignored. v0.3.1
   queues the action in the handler and wakes `logic`; the actual tray left
   click, right-click **退出**, and hidden-window exit were tested.
+- v0.3.2 fixes the off-state flicker: the old 5-second health check sent the
+  1-byte `0x00` probe while connected. The GUI now refreshes the last colour
+  frame (including `#000000` when off) every 500 ms and no longer probes
+  periodically. This keeps the STC MCU in its static colour state and matches
+  the official service's streaming behaviour. If no colour has been applied
+  yet, no periodic I/O is done.
 - Closing the window hides it to the system tray; the LED controller keeps
   running. Use the tray menu's **退出** to quit.
 - Tray left click opens the page. The right-click menu has
