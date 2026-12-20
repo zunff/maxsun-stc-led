@@ -1,4 +1,4 @@
-# stc-led (Rust, v0.2.0)
+# stc-led (Rust, v0.3.0)
 
 Rust implementation of the Maxsun STC MCU ARGB controller for
 `MS-Challenger H610M-H V1 WIFI`.
@@ -13,6 +13,18 @@ The tool only uses `\\.\STC0001` and the STC LED protocol recovered from
 It has no raw-command interface and does not touch fan PWM, the EC, SMBus,
 WMI, BIOS/UEFI variables, or fan curves.
 
+## Binaries
+
+- `stc-led.exe` — CLI / persistent REPL. No third-party crates; Win32
+  functions are declared directly with `extern "system"` FFI.
+- `stc-led-gui.exe` — egui/eframe page plus a system-tray icon. It uses the
+  same `stc_led::cli` device library as the CLI.
+
+The GUI uses **egui / eframe 0.38.1** (wgpu backend), the same versions as
+`C:\code\communicator`, plus `tray-icon 0.28.0` for the notification-area
+icon. The Cargo registry cache is shared with communicator; the two projects
+remain separate workspaces with separate default `target` directories.
+
 ## Build
 
 On this machine the Rust toolchain is installed but its `bin` directory is
@@ -24,12 +36,14 @@ cd C:\code\maxsun-fan-led\rust
 cargo test
 cargo build --release
 Copy-Item .\target\release\stc-led.exe ..\bin\stc-led.exe -Force
+Copy-Item .\target\release\stc-led-gui.exe ..\bin\stc-led-gui.exe -Force
 ```
 
-There are no third-party crates; the Win32 functions are declared directly
-with `extern "system"` FFI. The built binary is copied to `bin\stc-led.exe`.
+`build.rs` embeds `assets/stc-led.ico` into both Windows executables via
+`winresource`. The 256/32 px raw RGBA assets are used for the window/tray
+icon and the page header.
 
-## Usage
+## CLI usage
 
 ```powershell
 .\bin\stc-led.exe status --verbose
@@ -51,3 +65,32 @@ v0.2.0 changes the default post-I/O wait from 50 ms to 0 ms (validated by
 20/20 probe runs; a red colour test was sent for visual confirmation) and
 adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
 `off`, `status`, `counts A,B`, `wait MS`, and `quit` from stdin.
+
+## GUI usage
+
+```powershell
+.\bin\stc-led-gui.exe
+```
+
+- Pick a colour with the swatch, RGB sliders, Hex field, or presets, then
+  click **应用颜色**. **关灯** sends black. **重新连接** re-opens the device.
+- Closing the window hides it to the system tray; the LED controller keeps
+  running. Use the tray menu's **退出** to quit.
+- Tray left click opens the page. The right-click menu has
+  **打开控制面板 / 重新连接 / 关灯 / 退出**.
+- Windows 11 may place the new icon in the bottom-right `^` overflow area.
+  Open `^` to find `stc-led`; it can be dragged onto the taskbar to pin it.
+- Suspend/resume: the app registers
+  `PowerRegisterSuspendResumeNotification`. On suspend it releases the device
+  handle. On resume it waits 800 ms, reopens `\\.\STC0001`, probes the MCU,
+  and re-applies the last colour requested by the user. A 5-second health
+  probe and automatic reconnect (2-second retry) are fallbacks.
+- Log file: `%LOCALAPPDATA%\stc-led\gui.log` (startup, connection, power
+  callbacks, reconnects). Startup logs on the test machine showed
+  `power_notification=true; tray=true` and `connected; counts=64,64; fw=12`.
+- The GUI uses the same safety boundary as the CLI: only LED transaction
+  IOCTLs, probe and colour frames.
+
+GUI memory measured locally: about 160 MB working set / 370 MB private
+(eframe/wgpu and driver overhead); release exe about 12.4 MiB. The CLI stays
+lightweight.

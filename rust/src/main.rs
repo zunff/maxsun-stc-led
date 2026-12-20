@@ -104,7 +104,7 @@ fn os_error(code: Dword) -> String {
     io::Error::from_raw_os_error(code as i32).to_string()
 }
 
-struct Device {
+pub struct Device {
     handle: Handle,
     event: Handle,
     ov: Overlapped,
@@ -153,7 +153,7 @@ impl Device {
         })
     }
 
-    fn set_wait_ms(&mut self, ms: u32) {
+    pub fn set_wait_ms(&mut self, ms: u32) {
         self.wait_ms = ms;
     }
 
@@ -312,11 +312,11 @@ impl Drop for Device {
 }
 
 #[derive(Debug)]
-struct ProbeInfo {
-    version_text: String,
-    version: i32,
-    count1: u8,
-    count2: u8,
+pub struct ProbeInfo {
+    pub version_text: String,
+    pub version: i32,
+    pub count1: u8,
+    pub count2: u8,
 }
 
 fn atoi_prefix(s: &str) -> i32 {
@@ -401,14 +401,10 @@ fn probe(device: &mut Device, verbose: bool) -> Result<ProbeInfo, String> {
         dump_response(&resp);
     }
     let info = parse_probe_response(&resp)?;
-    println!(
-        "MCU response version field: '{}' (atoi={})",
-        info.version_text, info.version
-    );
     Ok(info)
 }
 
-fn probe_with_open(device: &mut Device, verbose: bool) -> Result<ProbeInfo, String> {
+pub fn probe_with_open(device: &mut Device, verbose: bool) -> Result<ProbeInfo, String> {
     device.open_peripheral()?;
     let result = probe(device, verbose);
     let close_result = device.close_peripheral();
@@ -417,7 +413,7 @@ fn probe_with_open(device: &mut Device, verbose: bool) -> Result<ProbeInfo, Stri
     Ok(info)
 }
 
-fn parse_hex6(s: &str) -> Option<u32> {
+pub fn parse_hex6(s: &str) -> Option<u32> {
     let s = s.strip_prefix('#').unwrap_or(s);
     if s.len() != 6 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
@@ -425,7 +421,7 @@ fn parse_hex6(s: &str) -> Option<u32> {
     u32::from_str_radix(s, 16).ok()
 }
 
-fn parse_counts(s: &str) -> Result<(u8, u8), String> {
+pub fn parse_counts(s: &str) -> Result<(u8, u8), String> {
     let (a, b) = s
         .split_once(',')
         .ok_or_else(|| format!("Bad --counts A,B (expected two comma-separated numbers): {s}"))?;
@@ -439,7 +435,7 @@ fn parse_counts(s: &str) -> Result<(u8, u8), String> {
     Ok((a as u8, b as u8))
 }
 
-fn build_color_frame(
+pub fn build_color_frame(
     count1: u8,
     count2: u8,
     rgb1: u32,
@@ -521,7 +517,7 @@ fn print_frame_summary(frame: &[u8], total: usize) {
     }
 }
 
-fn send_frame(device: &mut Device, frame: &[u8], verbose: bool) -> Result<(), String> {
+pub fn send_frame(device: &mut Device, frame: &[u8], verbose: bool) -> Result<(), String> {
     device.open_peripheral()?;
     let write_result = device.write(frame);
     let close_result = device.close_peripheral();
@@ -533,7 +529,7 @@ fn send_frame(device: &mut Device, frame: &[u8], verbose: bool) -> Result<(), St
     Ok(())
 }
 
-fn open_device(explicit: Option<&str>) -> Result<(Device, String), String> {
+pub fn open_device(explicit: Option<&str>) -> Result<(Device, String), String> {
     if let Some(path) = explicit {
         let device = Device::open(path).map_err(|e| format!("[-] {e}"))?;
         return Ok((device, path.to_string()));
