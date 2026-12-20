@@ -227,6 +227,8 @@ Rust CLI 直接 FFI 调用 kernel32，没有第三方 crate；`cargo test` 的 4
 
 官方 MaxsunSync2 也是同一类用户态软件：它残留的计划任务 `MaxsunSync2 Startup` 是 **LogonTrigger，延迟 30 秒，执行 `MaxsunSync2.exe -autostart`**（RunLevel HighestAvailable，交互式登录用户）。也就是说，官方也是等用户登录后再自动启动并重新应用设置，而不是让 MCU 在 BIOS/POST 阶段一直保持自定义颜色。我们的 `--autostart` 由 HKCU Run 在登录时立即启动（比官方任务早），启动后隐藏窗口并从 `state.txt` 重放颜色；但它同样只能从 Windows 登录后开始生效。
 
+2026-12-21 又下载官方 MaxsunSync2 **2.0.13.17** 做了逆向（页面最新 2.0.14.2 的下载直链被官方 CDN 持续 403，未取得该版二进制）：`AutoStartup` 内嵌的任务 XML 正是 `LogonTrigger` + 30 秒延迟 + `-autostart`；`ConfigPathHelper` 把上次灯效存在 `C:\ProgramData\Maxsun\MaxsunSync2\config.json`，`Block_BasicEffect.OnActiveLastEffect` 读取并重放；`MaxsunSyncService` 通过 `127.0.0.1:5150` 接收运行时灯效命令并在 S3/S4 恢复后重建任务。没有发现 BIOS/NVRAM/MCU 固件持久化路径。详见 [MaxsunSync2 逆向笔记](research/maxsunsync2-2.0.13.17.md)。
+
 如果要求“从按下电源键到进入 Windows 全程都是自定义颜色”，只能从 BIOS/UEFI 的 LED 配置或 STC MCU 固件/非易失存储入手；目前没有已验证的官方接口，本工具没有改 BIOS/UEFI，也没有刷 MCU 固件。
 
 ---
@@ -283,6 +285,7 @@ powershell -ExecutionPolicy Bypass -File C:\code\maxsun-fan-led\tools\Diagnose-S
 | [tools/Diagnose-StcLed.ps1](tools/Diagnose-StcLed.ps1) | 只读诊断，检查 ACPI/STC/I2C0/设备路径 |
 | [tools/Install-ADL-Pnp.ps1](tools/Install-ADL-Pnp.ps1) | **本次实际生效的脚本**：用 pnputil 安装官方 ADL I2C/GPIO 驱动 |
 | [benchmarks/2026-12-20.md](benchmarks/2026-12-20.md) | v0.1.0 / v0.2.0 性能实测与优化记录 |
+| [research/maxsunsync2-2.0.13.17.md](research/maxsunsync2-2.0.13.17.md) | 官方 MaxsunSync2 2.0.13.17 逆向：登录后计划任务、config.json、服务与启动机制 |
 
 ### 官方包（原下载包大多已清理；本地只保留两个重装所需包，未纳入 Git）
 
