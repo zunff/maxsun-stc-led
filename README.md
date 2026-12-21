@@ -5,7 +5,7 @@
 
 ## 最终结果（2026-12-20 更新）
 
-**问题已经解决到“驱动栈正常、STC MCU 能通信、颜色帧写入成功、实际灯珠已确认变绿”这一步。** 实际做法是直接用 `pnputil` 安装官方签名驱动包，没有刷 BIOS、没有改 UEFI 变量、也没有重启。Rust 主程序已到 **v0.3.3**：保留 v0.2.0 的默认 0 ms 等待和常驻 REPL，并新增与 communicator 同款 egui/eframe 0.38.1 的图形页面、系统托盘、睡眠唤醒重连、开机自启和上次颜色持久化。
+**问题已经解决到“驱动栈正常、STC MCU 能通信、颜色帧写入成功、实际灯珠已确认变绿”这一步。** 实际做法是直接用 `pnputil` 安装官方签名驱动包，没有刷 BIOS、没有改 UEFI 变量、也没有重启。Rust 主程序已到 **v0.3.4**：保留 v0.2.0 的默认 0 ms 等待和常驻 REPL，并新增与 communicator 同款 egui/eframe 0.38.1 的图形页面、系统托盘、睡眠唤醒重连、开机自启和上次颜色持久化。
 
 | 检查项 | 修复前 | 现在 |
 |---|---|---|
@@ -167,7 +167,7 @@ Copy-Item .\target\release\stc-led.exe ..\bin\stc-led.exe -Force
 Copy-Item .\target\release\stc-led-gui.exe ..\bin\stc-led-gui.exe -Force
 ```
 
-Rust CLI 直接 FFI 调用 kernel32，没有第三方 crate；`cargo test` 的 4 个单元测试、`selftest` 和真实硬件 `status` 都已通过。v0.3.3 的 GUI 额外使用 `egui = "=0.38.1"`、`eframe = "=0.38.1"` 和 `tray-icon 0.28.0`（与 `C:\code\communicator` 的 egui/eframe 版本对齐）。
+Rust CLI 直接 FFI 调用 kernel32，没有第三方 crate；`cargo test` 的 4 个单元测试、`selftest` 和真实硬件 `status` 都已通过。v0.3.4 的 GUI 额外使用 `egui = "=0.38.1"`、`eframe = "=0.38.1"` 和 `tray-icon 0.28.0`（与 `C:\code\communicator` 的 egui/eframe 版本对齐）。
 
 验证状态：
 
@@ -203,7 +203,7 @@ Rust CLI 直接 FFI 调用 kernel32，没有第三方 crate；`cargo test` 的 4
 
 本工具不改任何 BIOS/UEFI 变量。之前基于固件字符串做的 `StcArgbSetup[0x15]`“External Control”猜测没有在本机验证，也不是本次生效的原因（真正原因是 I2C0 驱动）。相关实验脚本已清理，避免误用。
 
-### 3.4 图形页面、托盘、开机自启与睡眠唤醒（v0.3.3）
+### 3.4 图形页面、托盘、开机自启与睡眠唤醒（v0.3.4）
 
 ![stc-led GUI](docs/gui.png)
 
@@ -215,9 +215,10 @@ Rust CLI 直接 FFI 调用 kernel32，没有第三方 crate；`cargo test` 的 4
 - 系统托盘图标已创建：左键打开控制面板，右键菜单包含“打开控制面板 / 重新连接 / 关灯 / 退出”。**Windows 11 可能把新图标放进右下角 `^` 溢出区**，点开即可看到；也可以把它拖到任务栏固定显示。应用无法强制 Windows 把图标固定到任务栏。
 - 关闭窗口只隐藏到托盘，灯控继续运行；选择托盘“退出”才真正退出。v0.3.1 已实测托盘左键显示窗口、托盘菜单“退出”正常退出；v0.3.0 的托盘事件没有被逻辑收到，原因是 `tray-icon`/`muda` 设置 handler 后不会再投递到 receiver channel，v0.3.1 改为在 handler 内记录动作并唤醒 `logic`。
 - v0.3.3 紧急回滚 v0.3.2 的 500 ms 颜色帧 keepalive，并移除 v0.3.1 的每 5 秒 `0x00` 健康探测：两者都会在程序运行期间持续向 STC 设备发 I/O，而本机 2026-12-21 的多次 Windows bugcheck（`Wdf01000.sys` / `StcMcuI2cDriver.sys` 相关）与 GUI 启动后的持续 I/O 强相关。v0.3.3 连接后**不做任何周期设备 I/O**，只在用户点应用颜色/关灯/重新连接、睡眠唤醒时访问设备。
-- 上次颜色持久化：每次“应用颜色”/预设/“关灯”都会写入 `%LOCALAPPDATA%\stc-led\state.txt`。应用启动、重连、睡眠唤醒时会自动重放保存的颜色；当前本机保存的是 `000000`（关灯）。
+- v0.3.4 对照官方 MaxsunSync2 2.0.13.17 补齐保守时序：GUI 的 overlapped I/O 等待改为与官方 HAL 相同的 **50 ms**；睡眠唤醒恢复延迟从 800 ms 改为官方 `GlobalConfig.ResumeDelay` 默认值 **15000 ms**；新增 `Local\stc-led-gui-single-instance` 单实例互斥量；只对已处理过 suspend 的 resume 事件动作，避免自动/用户 resume 双通知导致重复释放重开；断开重连改为 2/5/10/30 秒退避。详见 [官方对照审计](research/official-comparison-2026-12-21.md)。
+- 上次颜色持久化：每次“应用颜色”/预设/“关灯”都会写入 `%LOCALAPPDATA%\stc-led\state.txt`。应用启动、重连、睡眠唤醒时会自动重放保存的颜色；当前本机保存的是 `0000FF`（用户手动启动 v0.3.3 后设为蓝色）。
 - 开机自启：页面有“开机自启（登录后自动恢复上次颜色）”复选框，写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `stc-led` 值，内容为 `"<exe 路径>" --autostart`。`--autostart` 启动时窗口保持隐藏，只建立托盘并恢复颜色；点托盘图标或菜单“打开控制面板”才显示窗口。**蓝屏排查期间本机已移除该 Run 值，当前不会自动启动；等 v0.3.3 手动启动并稳定观察后再决定是否重新勾选。**
-- 睡眠唤醒：通过 `PowerRegisterSuspendResumeNotification` 注册系统挂起/恢复通知。收到 `PBT_APMSUSPEND` 时释放设备句柄；收到 `PBT_APMRESUMEAUTOMATIC` / `PBT_APMRESUMESUSPEND` 后等待 800 ms，重新 `open_device` + `probe_with_open`，成功后重放最后一次用户应用的颜色。**没有周期健康探测或 keepalive**；断开后每 2 秒尝试重连（连接成功前不会持续写颜色帧）。启动日志确认 `power_notification=true; tray=true`。真实睡眠/唤醒还需要你实际合盖或睡眠一次确认。
+- 睡眠唤醒：通过 `PowerRegisterSuspendResumeNotification` 注册系统挂起/恢复通知。收到 `PBT_APMSUSPEND` 时释放设备句柄；收到 `PBT_APMRESUMEAUTOMATIC` / `PBT_APMRESUMESUSPEND` 后，**仅当确实处于 suspended 状态**才等待 **15000 ms**（官方默认 ResumeDelay），重新 `open_device` + `probe_with_open`，成功后重放最后一次用户应用的颜色。**没有周期健康探测或 keepalive**；断开后按 2/5/10/30 秒退避重连（连接成功前不会持续写颜色帧）。启动日志确认 `power_notification=true; tray=true`。真实睡眠/唤醒还需要你实际合盖或睡眠一次确认。
 - 日志：`%LOCALAPPDATA%\stc-led\gui.log`（记录启动、连接、电源回调、重连、颜色重放、自启设置和退出）。
 - 依赖共用：communicator 使用 `egui = "=0.38.1"`、`eframe = "=0.38.1"`；本工程同样精确锁定，`Cargo.lock` 里 egui/eframe/wgpu/winit 版本对齐。Cargo registry 下载缓存共用；两个项目是独立 workspace，默认 `target` 各自独立（如需共享编译缓存，可设置同一个 `CARGO_TARGET_DIR` 或放入同一 workspace；本次没有修改 communicator 工程）。新增的 `tray-icon 0.28.0` 是 communicator 没有的依赖。
 - 内存/体积：GUI 是 eframe/wgpu 桌面程序，本机工作集约 160 MB、发布 exe 约 12.4 MiB；CLI 仍保持轻量。若以后更在意内存，可评估改用 eframe 的 glow 后端，但那样与 communicator 的 wgpu 构建缓存不同。
@@ -273,7 +274,8 @@ powershell -ExecutionPolicy Bypass -File C:\code\maxsun-fan-led\tools\Diagnose-S
 | 文件 | 作用 |
 |---|---|
 | [bin/stc-led.exe](bin/stc-led.exe) | **Rust 版**自制灯控 CLI（主实现，已编译，64 位） |
-| [bin/stc-led-gui.exe](bin/stc-led-gui.exe) | **Rust 版**图形页面 + 系统托盘 + 开机自启（v0.3.3，已编译，64 位） |
+| [bin/stc-led-gui.exe](bin/stc-led-gui.exe) | 当前正在运行的 **v0.3.3** GUI（被占用，未覆盖；退出后可替换） |
+| [bin/stc-led-gui-v0.3.4.exe](bin/stc-led-gui-v0.3.4.exe) | 本次编译的 **v0.3.4** GUI：官方时序对齐、单实例、唤醒 15s、重连退避 |
 | [rust/src/main.rs](rust/src/main.rs) | Rust 源码（协议、Win32 FFI、单元测试、安全边界注释） |
 | [rust/src/gui.rs](rust/src/gui.rs) | GUI 页面、系统托盘、睡眠唤醒重连 |
 | [rust/src/lib.rs](rust/src/lib.rs) | 让 GUI 复用 CLI 的设备/协议库 |
@@ -281,12 +283,13 @@ powershell -ExecutionPolicy Bypass -File C:\code\maxsun-fan-led\tools\Diagnose-S
 | [rust/assets/stc-led.ico](rust/assets/stc-led.ico) | 多尺寸应用/托盘图标 |
 | [rust/Cargo.toml](rust/Cargo.toml) | Rust 工程清单（CLI 无第三方依赖；GUI 使用 egui/eframe 0.38.1 + tray-icon 0.28.0） |
 | [rust/Cargo.lock](rust/Cargo.lock) | Rust 依赖锁文件 |
-| [docs/gui.png](docs/gui.png) | 图形页面实拍截图（v0.3.2；v0.3.3 界面相同，仅底部版本号不同） |
+| [docs/gui.png](docs/gui.png) | 图形页面实拍截图（v0.3.2；v0.3.4 界面相同，仅底部版本号不同） |
 | [src/stc-led.c](src/stc-led.c) | C 源码，含协议注释与编译命令 |
 | [tools/Diagnose-StcLed.ps1](tools/Diagnose-StcLed.ps1) | 只读诊断，检查 ACPI/STC/I2C0/设备路径 |
 | [tools/Install-ADL-Pnp.ps1](tools/Install-ADL-Pnp.ps1) | **本次实际生效的脚本**：用 pnputil 安装官方 ADL I2C/GPIO 驱动 |
 | [benchmarks/2026-12-20.md](benchmarks/2026-12-20.md) | v0.1.0 / v0.2.0 性能实测与优化记录 |
 | [research/maxsunsync2-2.0.13.17.md](research/maxsunsync2-2.0.13.17.md) | 官方 MaxsunSync2 2.0.13.17 逆向：登录后计划任务、config.json、服务与启动机制 |
+| [research/official-comparison-2026-12-21.md](research/official-comparison-2026-12-21.md) | 与官方实现的差异/风险审计：50 ms HAL 等待、15 s ResumeDelay、单实例、退避与 CLI 高频风险 |
 
 ### 官方包（原下载包大多已清理；本地只保留两个重装所需包，未纳入 Git）
 
@@ -346,10 +349,10 @@ Rust CLI v0.2.0 是**一次性 CLI + 可选 REPL**，不是常驻后台服务：
 - `--counts 64,64` 可跳过探测。
 - 可靠性：`status` 在默认 wait 0 下 20/20 通过，`--wait-ms` 0/1/5/10/50 各 20/20 通过。优化后已发送 `FF0000` 红色测试帧，等待确认。
 
-**仍可继续优化：** 389 字节 I2C 传输约 25 ms，是 `repl` 每帧 35 ms 的主要成本；保持外设事务跨帧打开、只发实际使用的 LED 数量，或让 MCU 端执行灯效，可能进一步降低延迟，但需要额外硬件验证。当前一次性和 REPL 模式已经适合静态颜色、脚本和约 28 fps 的动画。
+**仍可继续优化：** 389 字节 I2C 传输约 25 ms，是 `repl` 每帧 35 ms 的主要成本；保持外设事务跨帧打开、只发实际使用的 LED 数量，或让 MCU 端执行灯效，可能进一步降低延迟，但需要额外硬件验证。历史上一次性和 REPL 模式可达到约 28 fps；但 2026-12-21 的蓝屏排查后，不建议在驱动根因确认前用 REPL/脚本做长时间高频动画，详见 [官方对照审计](research/official-comparison-2026-12-21.md)。
 
 **磁盘占用（v0.2.0）：** `stc-led.exe` 为 186,368 字节（182 KiB）；本地 release 包 `dist/stc-led-v0.2.0-win-x64.zip` 为 92,845 字节（90.7 KiB），解压后 183.4 KiB。`rust/target` 构建缓存（约 9.4 MiB）和调研中间文件已清理，不随工具分发。没有安装器、后台服务或额外运行时依赖。
 
-**v0.3.3 图形版（紧急安全修复）：** `stc-led-gui.exe` 为 13,057,024 字节（12.45 MiB），`stc-led.exe` 为 298,496 字节；本地 release 包 `dist/stc-led-v0.3.3-win-x64.zip` 为 5,971,380 字节（5.69 MiB），SHA-256 `d508675ae5480729ae47524d5b4c8a5bd2e72d10f58974a46c74f35d7c604326`。v0.3.3 撤回 v0.3.2 的 500 ms 颜色帧 keepalive，并移除 v0.3.1 的每 5 秒 `0x00` 健康探测：本机 2026-12-21 多次 Windows bugcheck（`Wdf01000.sys` / `StcMcuI2cDriver.sys` 相关）与 GUI 启动后的持续设备 I/O 强相关。v0.3.3 连接后不再做任何周期设备 I/O，仅用户操作、断开重连和睡眠唤醒时访问设备。蓝屏排查期间已移除本机 `Run` 的 `stc-led` 值，当前不会自动启动；需手动启动 v0.3.3 并观察稳定。GUI 使用 egui/eframe 0.38.1（wgpu）与 communicator 同栈；CLI 仍保持轻量。
+**v0.3.4 图形版（官方时序对齐）：** `stc-led-gui.exe` 为 13,052,416 字节（12.45 MiB），`stc-led.exe` 为 298,496 字节；本地 release 包 `dist/stc-led-v0.3.4-win-x64.zip` 为 5,970,491 字节（5.69 MiB），SHA-256 `98a1c3e0527eb7af001c964f26dd59d7cd619fb7615eafbb4ec95a018a981478`。v0.3.3 已撤回 v0.3.2 的 500 ms 颜色帧 keepalive 并移除 v0.3.1 的每 5 秒 `0x00` 探测；v0.3.4 进一步对照官方 MaxsunSync2 2.0.13.17：GUI 使用与官方 HAL 相同的 50 ms overlapped 等待、ResumeDelay 默认 15000 ms、新增单实例互斥量、只处理真实 suspend 后的 resume、断线重连 2/5/10/30 s 退避。当前正在运行的是 v0.3.3（用户手动启动），v0.3.4 单独放在 `bin/stc-led-gui-v0.3.4.exe`；请先退出旧实例再手动启动 v0.3.4。本机 `Run` 值仍为空。
 
-**GitHub：** 仓库为 <https://github.com/zunff/maxsun-stc-led>（public）；远端最新 Release v0.3.0：<https://github.com/zunff/maxsun-stc-led/releases/tag/v0.3.0>。本地已完成 v0.3.1 / v0.3.2 / v0.3.3 提交和 v0.3.3 发布包，但本机 `hosts` 把 `github.com` / `api.github.com` 指向 `127.0.0.1`，推送和 Release 暂被阻断；本地资产为 `dist/stc-led-v0.3.3-win-x64.zip`（SHA-256 `d508675ae5480729ae47524d5b4c8a5bd2e72d10f58974a46c74f35d7c604326`）。
+**GitHub：** 仓库为 <https://github.com/zunff/maxsun-stc-led>（public）；远端最新 Release v0.3.0：<https://github.com/zunff/maxsun-stc-led/releases/tag/v0.3.0>。本地已完成 v0.3.1 / v0.3.2 / v0.3.3 / v0.3.4 提交和 v0.3.4 发布包，但本机 `hosts` 把 `github.com` / `api.github.com` 指向 `127.0.0.1`，推送和 Release 暂被阻断；本地资产为 `dist/stc-led-v0.3.4-win-x64.zip`（SHA-256 `98a1c3e0527eb7af001c964f26dd59d7cd619fb7615eafbb4ec95a018a981478`）。

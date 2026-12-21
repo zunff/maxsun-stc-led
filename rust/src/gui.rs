@@ -33,6 +33,60 @@ const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 const RUN_VALUE: &str = "stc-led";
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
+// The vendor STC HAL sleeps 50 ms after each overlapped write/read before
+// harvesting the result. Match that conservative timing in the GUI.
+const HAL_WAIT_MS: u32 = 50;
+// Official GlobalConfig defaults ResumeDelay to 15000 ms. Reopening the device
+// immediately after resume can race with the driver's power-state handling.
+const RESUME_DELAY_MS: u64 = 15_000;
+
+const SINGLE_INSTANCE_MUTEX: &str = "Local\\stc-led-gui-single-instance";
+const ERROR_ALREADY_EXISTS: u32 = 183;
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn CreateMutexW(
+        lp_mutex_attributes: *mut c_void,
+        b_initial_owner: i32,
+        lp_name: *const u16,
+    ) -> *mut c_void;
+    fn CloseHandle(h_object: *mut c_void) -> i32;
+    fn GetLastError() -> u32;
+    fn SetLastError(dw_err_code: u32);
+}
+
+struct SingleInstanceGuard {
+    handle: *mut c_void,
+}
+
+impl Drop for SingleInstanceGuard {
+    fn drop(&mut self) {
+        unsafe {
+            CloseHandle(self.handle);
+        }
+    }
+}
+
+fn acquire_single_instance() -> Result<Option<SingleInstanceGuard>, String> {
+    let wide: Vec<u16> = SINGLE_INSTANCE_MUTEX
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    unsafe { SetLastError(0) };
+    let handle = unsafe { CreateMutexW(ptr::null_mut(), 0, wide.as_ptr()) };
+    if handle.is_null() {
+        let error = std::io::Error::last_os_error();
+        return Err(format!("CreateMutexW failed: {error}"));
+    }
+    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+        unsafe {
+            CloseHandle(handle);
+        }
+        return Ok(None);
+    }
+    Ok(Some(SingleInstanceGuard { handle }))
+}
+
 // ---- Windows suspend/resume notification ---------------------------------
 
 const DEVICE_NOTIFY_CALLBACK: u32 = 2;
@@ -76,6 +130,15 @@ fn save_color(color: u32) {
 fn request_repaint() {
     if let Some(ctx) = UI_CTX.get() {
         ctx.request_repaint();
+    }
+}
+
+fn reconnect_delay(failures: u32) -> Duration {
+    match failures {
+        0 | 1 => Duration::from_secs(2),
+        2 => Duration::from_secs(5),
+        3 => Duration::from_secs(10),
+        _ => Duration::from_secs(30),
     }
 }
 
@@ -240,6 +303,7 @@ struct StcApp {
     hex_input: String,
     last_color: Option<u32>,
     reconnect_at: Option<Instant>,
+    reconnect_failures: u32,
     suspended: bool,
     quitting: bool,
     hidden: bool,
@@ -326,6 +390,7 @@ impl StcApp {
             hex_input: format!("{initial_color:06X}"),
             last_color: saved_color,
             reconnect_at: None,
+            reconnect_failures: 0,
             suspended: false,
             quitting: false,
             hidden: false,
@@ -397,7 +462,8 @@ impl StcApp {
             self.status = format!("写入失败：{e}");
             self.device = None;
             self.connected = false;
-            self.reconnect_at = Some(Instant::now() + Duration::from_secs(1));
+            self.reconnect_failures = self.reconnect_failures.saturating_add(1);
+            self.reconnect_at = Some(Instant::now() + reconnect_delay(self.reconnect_failures));
             self.update_tray_tooltip();
         }
     }
@@ -422,41 +488,47 @@ impl StcApp {
 
     fn ensure_reconnect(&mut self) {
         if self.reconnect_at.is_none() && !self.suspended {
-            self.reconnect_at = Some(Instant::now() + Duration::from_millis(100));
+            self.reconnect_at = Some(Instant::now() + reconnect_delay(self.reconnect_failures));
         }
     }
 
     fn try_connect(&mut self) {
         match cli::open_device(None) {
-            Ok((mut device, _path)) => match cli::probe_with_open(&mut device, false) {
-                Ok(info) => {
-                    self.device = Some(device);
-                    self.counts = (info.count1, info.count2);
-                    self.fw_version = Some(info.version);
-                    self.connected = true;
-                    self.suspended = false;
-                    self.reconnect_at = None;
-                    self.status = "已连接".to_string();
-                    self.update_tray_tooltip();
-                    gui_log(&format!(
-                        "connected; counts={},{}; fw={}",
-                        self.counts.0, self.counts.1, info.version
-                    ));
+            Ok((mut device, _path)) => {
+                device.set_wait_ms(HAL_WAIT_MS);
+                match cli::probe_with_open(&mut device, false) {
+                    Ok(info) => {
+                        self.device = Some(device);
+                        self.counts = (info.count1, info.count2);
+                        self.fw_version = Some(info.version);
+                        self.connected = true;
+                        self.suspended = false;
+                        self.reconnect_at = None;
+                        self.reconnect_failures = 0;
+                        self.status = "已连接".to_string();
+                        self.update_tray_tooltip();
+                        gui_log(&format!(
+                            "connected; counts={},{}; fw={}",
+                            self.counts.0, self.counts.1, info.version
+                        ));
 
-                    // Re-apply the last requested colour after a sleep/resume or
-                    // a driver reconnect. On the very first start last_color is None.
-                    if let Some(color) = self.last_color {
-                        if let Err(e) = self.apply_color_internal(color) {
-                            self.status = format!("已连接，但重放颜色失败：{e}");
-                            self.device = None;
-                            self.connected = false;
-                            self.reconnect_at = Some(Instant::now() + Duration::from_secs(1));
-                            self.update_tray_tooltip();
+                        // Re-apply the last requested colour after a sleep/resume or
+                        // a driver reconnect. On the very first start last_color is None.
+                        if let Some(color) = self.last_color {
+                            if let Err(e) = self.apply_color_internal(color) {
+                                self.status = format!("已连接，但重放颜色失败：{e}");
+                                self.device = None;
+                                self.connected = false;
+                                self.reconnect_failures = self.reconnect_failures.saturating_add(1);
+                                self.reconnect_at =
+                                    Some(Instant::now() + reconnect_delay(self.reconnect_failures));
+                                self.update_tray_tooltip();
+                            }
                         }
                     }
+                    Err(_) => self.mark_disconnected(),
                 }
-                Err(_) => self.mark_disconnected(),
-            },
+            }
             Err(_) => self.mark_disconnected(),
         }
     }
@@ -465,7 +537,8 @@ impl StcApp {
         self.device = None;
         self.connected = false;
         self.status = "未连接，正在重试…".to_string();
-        self.reconnect_at = Some(Instant::now() + Duration::from_secs(2));
+        self.reconnect_failures = self.reconnect_failures.saturating_add(1);
+        self.reconnect_at = Some(Instant::now() + reconnect_delay(self.reconnect_failures));
         self.update_tray_tooltip();
     }
 
@@ -484,8 +557,9 @@ impl StcApp {
         self.device = None;
         self.connected = false;
         self.suspended = false;
+        self.reconnect_failures = 0;
         self.status = "系统已从睡眠唤醒，正在重新连接…".to_string();
-        self.reconnect_at = Some(Instant::now() + Duration::from_millis(800));
+        self.reconnect_at = Some(Instant::now() + Duration::from_millis(RESUME_DELAY_MS));
         self.update_tray_tooltip();
     }
 
@@ -493,6 +567,7 @@ impl StcApp {
         self.device = None;
         self.connected = false;
         self.suspended = false;
+        self.reconnect_failures = 0;
         self.status = "正在重新连接…".to_string();
         self.reconnect_at = Some(Instant::now() + Duration::from_millis(80));
         self.update_tray_tooltip();
@@ -850,7 +925,11 @@ impl eframe::App for StcApp {
         if SUSPEND_PENDING.swap(false, Ordering::SeqCst) {
             self.handle_suspend();
         }
-        if RESUME_PENDING.swap(false, Ordering::SeqCst) {
+        // Windows can deliver both PBT_APMRESUMEAUTOMATIC and
+        // PBT_APMRESUMESUSPEND for one wake. Only act on a resume if the
+        // matching suspend was actually handled; otherwise we would close and
+        // reopen the device twice after every wake.
+        if RESUME_PENDING.swap(false, Ordering::SeqCst) && self.suspended {
             self.handle_resume();
         }
 
@@ -913,6 +992,19 @@ fn create_tray() -> Option<TrayIcon> {
 }
 
 fn main() -> eframe::Result {
+    let _single_instance = match acquire_single_instance() {
+        Ok(Some(guard)) => Some(guard),
+        Ok(None) => {
+            gui_log("another instance is already running; exiting");
+            return Ok(());
+        }
+        Err(error) => {
+            // Do not prevent the only instance from running if the mutex
+            // check itself fails for an unexpected reason.
+            gui_log(&format!("single-instance check failed: {error}"));
+            None
+        }
+    };
     let icon_data = egui::IconData {
         rgba: include_bytes!("../assets/stc-led-256.rgba").to_vec(),
         width: 256,

@@ -1,4 +1,4 @@
-# stc-led (Rust, v0.3.3)
+# stc-led (Rust, v0.3.4)
 
 Rust implementation of the Maxsun STC MCU ARGB controller for
 `MS-Challenger H610M-H V1 WIFI`.
@@ -86,6 +86,11 @@ adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
   **no periodic device I/O**: the STC device is touched only by explicit user
   actions, reconnect attempts after a disconnect, and sleep/resume recovery.
   Do not reintroduce a keepalive without driver/hardware validation.
+- v0.3.4 aligns conservative timing with official MaxsunSync2 2.0.13.17:
+  GUI overlapped I/O now uses the vendor HAL's 50 ms wait; the resume delay
+  is the official default 15000 ms; a single-instance mutex prevents two
+  GUIs; duplicate automatic/user resume notifications are ignored unless a
+  suspend was actually handled; reconnect attempts back off 2/5/10/30 s.
 - Closing the window hides it to the system tray; the LED controller keeps
   running. Use the tray menu's **退出** to quit.
 - Tray left click opens the page. The right-click menu has
@@ -94,10 +99,10 @@ adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
   Open `^` to find `stc-led`; it can be dragged onto the taskbar to pin it.
 - Suspend/resume: the app registers
   `PowerRegisterSuspendResumeNotification`. On suspend it releases the device
-  handle. On resume it waits 800 ms, reopens `\\.\STC0001`, probes the MCU,
+  handle. On resume (only if a suspend was handled) it waits 15000 ms, reopens `\\.\STC0001`, probes the MCU,
   and re-applies the last colour requested by the user. There is **no**
-  periodic probe or keepalive; only a disconnected state retries every 2
-  seconds.
+  periodic probe or keepalive; disconnected state retries at 2/5/10/30 s
+  intervals.
 - Log file: `%LOCALAPPDATA%\stc-led\gui.log` (startup, connection, power
   callbacks, reconnects). Startup logs on the test machine showed
   `power_notification=true; tray=true` and `connected; counts=64,64; fw=12`.
