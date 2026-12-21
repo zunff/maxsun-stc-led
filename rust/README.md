@@ -1,4 +1,4 @@
-# stc-led (Rust, v0.3.2)
+# stc-led (Rust, v0.3.3)
 
 Rust implementation of the Maxsun STC MCU ARGB controller for
 `MS-Challenger H610M-H V1 WIFI`.
@@ -79,12 +79,13 @@ adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
   so tray clicks and menu actions (including **退出**) were ignored. v0.3.1
   queues the action in the handler and wakes `logic`; the actual tray left
   click, right-click **退出**, and hidden-window exit were tested.
-- v0.3.2 fixes the off-state flicker: the old 5-second health check sent the
-  1-byte `0x00` probe while connected. The GUI now refreshes the last colour
-  frame (including `#000000` when off) every 500 ms and no longer probes
-  periodically. This keeps the STC MCU in its static colour state and matches
-  the official service's streaming behaviour. If no colour has been applied
-  yet, no periodic I/O is done.
+- v0.3.3 **withdraws** v0.3.2's 500 ms colour-frame keepalive and removes the
+  v0.3.1 5-second `0x00` probe. Both caused continuous device I/O while the GUI
+  was idle. Local Windows bugchecks on 2026-12-21 (Wdf01000.sys /
+  StcMcuI2cDriver.sys related) correlated strongly with that I/O. v0.3.3 does
+  **no periodic device I/O**: the STC device is touched only by explicit user
+  actions, reconnect attempts after a disconnect, and sleep/resume recovery.
+  Do not reintroduce a keepalive without driver/hardware validation.
 - Closing the window hides it to the system tray; the LED controller keeps
   running. Use the tray menu's **退出** to quit.
 - Tray left click opens the page. The right-click menu has
@@ -94,8 +95,9 @@ adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
 - Suspend/resume: the app registers
   `PowerRegisterSuspendResumeNotification`. On suspend it releases the device
   handle. On resume it waits 800 ms, reopens `\\.\STC0001`, probes the MCU,
-  and re-applies the last colour requested by the user. A 5-second health
-  probe and automatic reconnect (2-second retry) are fallbacks.
+  and re-applies the last colour requested by the user. There is **no**
+  periodic probe or keepalive; only a disconnected state retries every 2
+  seconds.
 - Log file: `%LOCALAPPDATA%\stc-led\gui.log` (startup, connection, power
   callbacks, reconnects). Startup logs on the test machine showed
   `power_notification=true; tray=true` and `connected; counts=64,64; fw=12`.
@@ -105,7 +107,8 @@ adds a persistent `repl` mode. It accepts `fill RRGGBB`, `gradient A B`,
   `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` value `stc-led` as
   `"<exe>" --autostart`. `--autostart` starts hidden with only the tray icon,
   loads `state.txt`, and replays it after the MCU connects. On this machine
-  autostart is enabled and the saved colour is `0000FF`.
+  autostart is currently disabled (the Run value was removed during the
+  2026-12-21 bugcheck investigation) and the saved colour is `000000`.
 - Boot-time limit: BIOS/POST runs before Windows, the driver and any user-mode
   app. The MCU resets to BIOS lighting each boot. The saved colour can only be
   replayed after Windows logon (our Run-key start is earlier than the official
