@@ -274,8 +274,7 @@ powershell -ExecutionPolicy Bypass -File C:\code\maxsun-fan-led\tools\Diagnose-S
 | 文件 | 作用 |
 |---|---|
 | [bin/stc-led.exe](bin/stc-led.exe) | **Rust 版**自制灯控 CLI（主实现，已编译，64 位） |
-| [bin/stc-led-gui.exe](bin/stc-led-gui.exe) | 当前正在运行的 **v0.3.3** GUI（被占用，未覆盖；退出后可替换） |
-| [bin/stc-led-gui-v0.3.4.exe](bin/stc-led-gui-v0.3.4.exe) | 本次编译的 **v0.3.4** GUI：官方时序对齐、单实例、唤醒 15s、重连退避 |
+| [bin/stc-led-gui.exe](bin/stc-led-gui.exe) | **v0.3.4** GUI：官方时序对齐、单实例、唤醒 15s、重连退避（已更新，当前未运行） |
 | [rust/src/main.rs](rust/src/main.rs) | Rust 源码（协议、Win32 FFI、单元测试、安全边界注释） |
 | [rust/src/gui.rs](rust/src/gui.rs) | GUI 页面、系统托盘、睡眠唤醒重连 |
 | [rust/src/lib.rs](rust/src/lib.rs) | 让 GUI 复用 CLI 的设备/协议库 |
@@ -353,6 +352,6 @@ Rust CLI v0.2.0 是**一次性 CLI + 可选 REPL**，不是常驻后台服务：
 
 **磁盘占用（v0.2.0）：** `stc-led.exe` 为 186,368 字节（182 KiB）；本地 release 包 `dist/stc-led-v0.2.0-win-x64.zip` 为 92,845 字节（90.7 KiB），解压后 183.4 KiB。`rust/target` 构建缓存（约 9.4 MiB）和调研中间文件已清理，不随工具分发。没有安装器、后台服务或额外运行时依赖。
 
-**v0.3.4 图形版（官方时序对齐）：** `stc-led-gui.exe` 为 13,052,416 字节（12.45 MiB），`stc-led.exe` 为 298,496 字节；本地 release 包 `dist/stc-led-v0.3.4-win-x64.zip` 为 5,970,491 字节（5.69 MiB），SHA-256 `98a1c3e0527eb7af001c964f26dd59d7cd619fb7615eafbb4ec95a018a981478`。v0.3.3 已撤回 v0.3.2 的 500 ms 颜色帧 keepalive 并移除 v0.3.1 的每 5 秒 `0x00` 探测；v0.3.4 进一步对照官方 MaxsunSync2 2.0.13.17：GUI 使用与官方 HAL 相同的 50 ms overlapped 等待、ResumeDelay 默认 15000 ms、新增单实例互斥量、只处理真实 suspend 后的 resume、断线重连 2/5/10/30 s 退避。当前正在运行的是 v0.3.3（用户手动启动），v0.3.4 单独放在 `bin/stc-led-gui-v0.3.4.exe`；请先退出旧实例再手动启动 v0.3.4。本机 `Run` 值仍为空。
+**v0.3.4 图形版（官方时序对齐）：** `stc-led-gui.exe` 为 13,052,416 字节（12.45 MiB），`stc-led.exe` 为 298,496 字节；本地 release 包 `dist/stc-led-v0.3.4-win-x64.zip` 为 5,970,491 字节（5.69 MiB），SHA-256 `98a1c3e0527eb7af001c964f26dd59d7cd619fb7615eafbb4ec95a018a981478`。v0.3.3 已撤回 v0.3.2 的 500 ms 颜色帧 keepalive 并移除 v0.3.1 的每 5 秒 `0x00` 探测；v0.3.4 进一步对照官方 MaxsunSync2 2.0.13.17：GUI 使用与官方 HAL 相同的 50 ms overlapped 等待、ResumeDelay 默认 15000 ms、新增单实例互斥量、只处理真实 suspend 后的 resume、断线重连 2/5/10/30 s 退避。已将 `bin/stc-led-gui.exe` 更新为 v0.3.4；替换前结束了旧 v0.3.3 实例，当前未运行，需手动启动。本机 `Run` 值仍为空。
 
 **GitHub：** 仓库为 <https://github.com/zunff/maxsun-stc-led>（public）；远端最新 Release v0.3.0：<https://github.com/zunff/maxsun-stc-led/releases/tag/v0.3.0>。本地已完成 v0.3.1 / v0.3.2 / v0.3.3 / v0.3.4 提交和 v0.3.4 发布包，但本机 `hosts` 把 `github.com` / `api.github.com` 指向 `127.0.0.1`，推送和 Release 暂被阻断；本地资产为 `dist/stc-led-v0.3.4-win-x64.zip`（SHA-256 `98a1c3e0527eb7af001c964f26dd59d7cd619fb7615eafbb4ec95a018a981478`）。
