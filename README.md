@@ -5,7 +5,7 @@
 
 ## 最终结果（2026-12-20 更新）
 
-**问题已经解决到“驱动栈正常、STC MCU 能通信、颜色帧写入成功、实际灯珠已确认变绿”这一步。** 实际做法是直接用 `pnputil` 安装官方签名驱动包，没有刷 BIOS、没有改 UEFI 变量、也没有重启。Rust 主程序已到 **v0.3.4**：保留 v0.2.0 的默认 0 ms 等待和常驻 REPL，并新增与 communicator 同款 egui/eframe 0.38.1 的图形页面、系统托盘、睡眠唤醒重连、开机自启和上次颜色持久化。v0.3.5 新增「再次从桌面打开时直接唤回右下角托盘里的已有实例」，并把打包/发版统一到 `scripts/release.py`（见 [打包 skill](.dsh/skills/stc-led-release/SKILL.md) 与 [v0.3.5 发布说明](docs/releases/v0.3.5.md)）。
+**问题已经解决到“驱动栈正常、STC MCU 能通信、颜色帧写入成功、实际灯珠已确认变绿”这一步。** 实际做法是直接用 `pnputil` 安装官方签名驱动包，没有刷 BIOS、没有改 UEFI 变量、也没有重启。Rust 主程序已到 **v0.3.5**：保留 v0.2.0 的默认 0 ms 等待和常驻 REPL，并新增与 communicator 同款 egui/eframe 0.38.1 的图形页面、系统托盘、睡眠唤醒重连、开机自启和上次颜色持久化。v0.3.5 新增「再次从桌面打开时直接唤回右下角托盘里的已有实例」，并把打包/发版统一到 `scripts/release.py`（见 [打包 skill](.dsh/skills/stc-led-release/SKILL.md) 与 [v0.3.5 发布说明](docs/releases/v0.3.5.md)）。
 
 | 检查项 | 修复前 | 现在 |
 |---|---|---|

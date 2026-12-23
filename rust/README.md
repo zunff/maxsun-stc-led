@@ -1,4 +1,4 @@
-# stc-led (Rust, v0.3.4)
+# stc-led (Rust, v0.3.5)
 
 Rust implementation of the Maxsun STC MCU ARGB controller for
 `MS-Challenger H610M-H V1 WIFI`.
