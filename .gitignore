@@ -4,3 +4,5 @@
 /official/
 *.obj
 *.pdb
+__pycache__/
+*.pyc

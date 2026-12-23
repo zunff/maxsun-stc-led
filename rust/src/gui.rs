@@ -42,6 +42,11 @@ const RESUME_DELAY_MS: u64 = 15_000;
 
 const SINGLE_INSTANCE_MUTEX: &str = "Local\\stc-led-gui-single-instance";
 const ERROR_ALREADY_EXISTS: u32 = 183;
+// Registered (not WM_APP) so both GUI processes resolve it to the same id.
+const SHOW_WINDOW_MESSAGE_NAME: &str = "stc-led-gui-show-window-v1";
+const HWND_BROADCAST: *mut c_void = 0xffff as *mut c_void;
+const ASFW_ANY: u32 = 0xffff_ffff;
+const ACTIVATION_WINDOW_CLASS: &str = "StcLedGuiActivationWindow";
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -53,6 +58,46 @@ unsafe extern "system" {
     fn CloseHandle(h_object: *mut c_void) -> i32;
     fn GetLastError() -> u32;
     fn SetLastError(dw_err_code: u32);
+    fn GetModuleHandleW(lp_module_name: *const u16) -> *mut c_void;
+}
+
+#[link(name = "user32")]
+unsafe extern "system" {
+    fn RegisterWindowMessageW(lp_string: *const u16) -> u32;
+    fn PostMessageW(hwnd: *mut c_void, msg: u32, wparam: usize, lparam: isize) -> i32;
+    fn AllowSetForegroundWindow(dw_process_id: u32) -> i32;
+    fn RegisterClassW(class: *const WndClassW) -> u16;
+    fn UnregisterClassW(class_name: *const u16, instance: *mut c_void) -> i32;
+    fn CreateWindowExW(
+        ex_style: u32,
+        class_name: *const u16,
+        window_name: *const u16,
+        style: u32,
+        x: i32,
+        y: i32,
+        width: i32,
+        height: i32,
+        parent: *mut c_void,
+        menu: *mut c_void,
+        instance: *mut c_void,
+        param: *mut c_void,
+    ) -> *mut c_void;
+    fn DestroyWindow(hwnd: *mut c_void) -> i32;
+    fn DefWindowProcW(hwnd: *mut c_void, msg: u32, wparam: usize, lparam: isize) -> isize;
+}
+
+#[repr(C)]
+struct WndClassW {
+    style: u32,
+    lpfn_wnd_proc: Option<unsafe extern "system" fn(*mut c_void, u32, usize, isize) -> isize>,
+    cb_cls_extra: i32,
+    cb_wnd_extra: i32,
+    h_instance: *mut c_void,
+    h_icon: *mut c_void,
+    h_cursor: *mut c_void,
+    hbr_background: *mut c_void,
+    lpsz_menu_name: *const u16,
+    lpsz_class_name: *const u16,
 }
 
 struct SingleInstanceGuard {
@@ -67,11 +112,136 @@ impl Drop for SingleInstanceGuard {
     }
 }
 
-fn acquire_single_instance() -> Result<Option<SingleInstanceGuard>, String> {
-    let wide: Vec<u16> = SINGLE_INSTANCE_MUTEX
-        .encode_utf16()
-        .chain(std::iter::once(0))
-        .collect();
+fn wide_string(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// Window message shared by every stc-led GUI process in the session.
+fn show_window_message_id() -> u32 {
+    *SHOW_WINDOW_MESSAGE.get_or_init(|| {
+        let name = wide_string(SHOW_WINDOW_MESSAGE_NAME);
+        unsafe { RegisterWindowMessageW(name.as_ptr()) }
+    })
+}
+
+/// Ask the already-running instance (which may be hidden in the notification
+/// area) to bring its window back to the foreground.
+fn notify_existing_instance() {
+    let message = show_window_message_id();
+    if message == 0 {
+        gui_log("another instance is running, but the show-window message is unavailable");
+        return;
+    }
+    unsafe {
+        // The user just launched this second process, so it is allowed to hand
+        // its foreground right over to the tray-hidden first instance.
+        AllowSetForegroundWindow(ASFW_ANY);
+        PostMessageW(HWND_BROADCAST, message, 0, 0);
+    }
+    gui_log(&format!(
+        "another instance is already running; asked it to show the window (message {message})"
+    ));
+}
+
+/// First-instance-only hidden top-level window. The broadcast message from a
+/// second launch lands in this window's WndProc, which routes it into the
+/// same `SHOW_PENDING` path used by the tray icon's left click.
+unsafe extern "system" fn activation_wnd_proc(
+    hwnd: *mut c_void,
+    msg: u32,
+    wparam: usize,
+    lparam: isize,
+) -> isize {
+    if msg != 0 && msg == show_window_message_id() {
+        SHOW_PENDING.store(true, Ordering::SeqCst);
+        request_repaint();
+        return 0;
+    }
+    unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
+}
+
+struct ActivationWindow {
+    hwnd: *mut c_void,
+    class_name: Vec<u16>,
+}
+
+impl ActivationWindow {
+    fn install() -> Result<Self, String> {
+        let class_name = wide_string(ACTIVATION_WINDOW_CLASS);
+        let instance = unsafe { GetModuleHandleW(ptr::null()) };
+        if instance.is_null() {
+            return Err(format!(
+                "GetModuleHandleW failed: {}",
+                std::io::Error::last_os_error()
+            ));
+        }
+        if show_window_message_id() == 0 {
+            return Err(format!(
+                "RegisterWindowMessageW failed: {}",
+                std::io::Error::last_os_error()
+            ));
+        }
+        let window_class = WndClassW {
+            style: 0,
+            lpfn_wnd_proc: Some(activation_wnd_proc),
+            cb_cls_extra: 0,
+            cb_wnd_extra: 0,
+            h_instance: instance,
+            h_icon: ptr::null_mut(),
+            h_cursor: ptr::null_mut(),
+            hbr_background: ptr::null_mut(),
+            lpsz_menu_name: ptr::null(),
+            lpsz_class_name: class_name.as_ptr(),
+        };
+        if unsafe { RegisterClassW(&window_class) } == 0 {
+            return Err(format!(
+                "RegisterClassW failed: {}",
+                std::io::Error::last_os_error()
+            ));
+        }
+        // A message-only window (HWND_MESSAGE) would not receive the
+        // HWND_BROADCAST message, so keep this a plain hidden top-level window.
+        let hwnd = unsafe {
+            CreateWindowExW(
+                0,
+                class_name.as_ptr(),
+                ptr::null(),
+                0,
+                0,
+                0,
+                0,
+                0,
+                ptr::null_mut(),
+                ptr::null_mut(),
+                instance,
+                ptr::null_mut(),
+            )
+        };
+        if hwnd.is_null() {
+            let error = std::io::Error::last_os_error();
+            unsafe {
+                UnregisterClassW(class_name.as_ptr(), instance);
+            }
+            return Err(format!("CreateWindowExW failed: {error}"));
+        }
+        Ok(Self { hwnd, class_name })
+    }
+}
+
+impl Drop for ActivationWindow {
+    fn drop(&mut self) {
+        unsafe {
+            DestroyWindow(self.hwnd);
+            let instance = GetModuleHandleW(ptr::null());
+            if !instance.is_null() {
+                UnregisterClassW(self.class_name.as_ptr(), instance);
+            }
+        }
+    }
+}
+
+fn acquire_single_instance(activate_existing: bool) -> Result<Option<SingleInstanceGuard>, String> {
+    let wide = wide_string(SINGLE_INSTANCE_MUTEX);
     unsafe { SetLastError(0) };
     let handle = unsafe { CreateMutexW(ptr::null_mut(), 0, wide.as_ptr()) };
     if handle.is_null() {
@@ -81,6 +251,11 @@ fn acquire_single_instance() -> Result<Option<SingleInstanceGuard>, String> {
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
         unsafe {
             CloseHandle(handle);
+        }
+        if activate_existing {
+            notify_existing_instance();
+        } else {
+            gui_log("another instance is already running; autostart launch stays hidden");
         }
         return Ok(None);
     }
@@ -97,6 +272,7 @@ const PBT_APMRESUMEAUTOMATIC: u32 = 0x0012;
 static RESUME_PENDING: AtomicBool = AtomicBool::new(false);
 static SUSPEND_PENDING: AtomicBool = AtomicBool::new(false);
 static UI_CTX: OnceLock<egui::Context> = OnceLock::new();
+static SHOW_WINDOW_MESSAGE: OnceLock<u32> = OnceLock::new();
 static SHOW_PENDING: AtomicBool = AtomicBool::new(false);
 static OFF_PENDING: AtomicBool = AtomicBool::new(false);
 static RECONNECT_PENDING: AtomicBool = AtomicBool::new(false);
@@ -992,16 +1168,30 @@ fn create_tray() -> Option<TrayIcon> {
 }
 
 fn main() -> eframe::Result {
-    let _single_instance = match acquire_single_instance() {
+    // A login autostart launch must stay silent if an instance already exists.
+    // Any other launch (e.g. double-clicking the desktop shortcut) asks the
+    // existing instance, including one hidden in the notification area, to
+    // show its window and then exits.
+    let autostart = std::env::args().any(|arg| arg == "--autostart");
+    let _single_instance = match acquire_single_instance(!autostart) {
         Ok(Some(guard)) => Some(guard),
         Ok(None) => {
-            gui_log("another instance is already running; exiting");
             return Ok(());
         }
         Err(error) => {
             // Do not prevent the only instance from running if the mutex
             // check itself fails for an unexpected reason.
             gui_log(&format!("single-instance check failed: {error}"));
+            None
+        }
+    };
+    // Created once, on the main thread, and kept alive for the whole process.
+    // winit's message pump dispatches its WndProc (see winit's
+    // dispatch_peeked_messages, which PeekMessageW's every thread window).
+    let _activation_window = match ActivationWindow::install() {
+        Ok(window) => Some(window),
+        Err(error) => {
+            gui_log(&format!("activation window unavailable: {error}"));
             None
         }
     };

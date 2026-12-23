@@ -5,7 +5,7 @@
 
 ## 最终结果（2026-12-20 更新）
 
-**问题已经解决到“驱动栈正常、STC MCU 能通信、颜色帧写入成功、实际灯珠已确认变绿”这一步。** 实际做法是直接用 `pnputil` 安装官方签名驱动包，没有刷 BIOS、没有改 UEFI 变量、也没有重启。Rust 主程序已到 **v0.3.4**：保留 v0.2.0 的默认 0 ms 等待和常驻 REPL，并新增与 communicator 同款 egui/eframe 0.38.1 的图形页面、系统托盘、睡眠唤醒重连、开机自启和上次颜色持久化。
+**问题已经解决到“驱动栈正常、STC MCU 能通信、颜色帧写入成功、实际灯珠已确认变绿”这一步。** 实际做法是直接用 `pnputil` 安装官方签名驱动包，没有刷 BIOS、没有改 UEFI 变量、也没有重启。Rust 主程序已到 **v0.3.4**：保留 v0.2.0 的默认 0 ms 等待和常驻 REPL，并新增与 communicator 同款 egui/eframe 0.38.1 的图形页面、系统托盘、睡眠唤醒重连、开机自启和上次颜色持久化。v0.3.5 新增「再次从桌面打开时直接唤回右下角托盘里的已有实例」，并把打包/发版统一到 `scripts/release.py`（见 [打包 skill](.dsh/skills/stc-led-release/SKILL.md) 与 [v0.3.5 发布说明](docs/releases/v0.3.5.md)）。
 
 | 检查项 | 修复前 | 现在 |
 |---|---|---|
@@ -216,6 +216,7 @@ Rust CLI 直接 FFI 调用 kernel32，没有第三方 crate；`cargo test` 的 4
 - 关闭窗口只隐藏到托盘，灯控继续运行；选择托盘“退出”才真正退出。v0.3.1 已实测托盘左键显示窗口、托盘菜单“退出”正常退出；v0.3.0 的托盘事件没有被逻辑收到，原因是 `tray-icon`/`muda` 设置 handler 后不会再投递到 receiver channel，v0.3.1 改为在 handler 内记录动作并唤醒 `logic`。
 - v0.3.3 紧急回滚 v0.3.2 的 500 ms 颜色帧 keepalive，并移除 v0.3.1 的每 5 秒 `0x00` 健康探测：两者都会在程序运行期间持续向 STC 设备发 I/O，而本机 2026-12-21 的多次 Windows bugcheck（`Wdf01000.sys` / `StcMcuI2cDriver.sys` 相关）与 GUI 启动后的持续 I/O 强相关。v0.3.3 连接后**不做任何周期设备 I/O**，只在用户点应用颜色/关灯/重新连接、睡眠唤醒时访问设备。
 - v0.3.4 对照官方 MaxsunSync2 2.0.13.17 补齐保守时序：GUI 的 overlapped I/O 等待改为与官方 HAL 相同的 **50 ms**；睡眠唤醒恢复延迟从 800 ms 改为官方 `GlobalConfig.ResumeDelay` 默认值 **15000 ms**；新增 `Local\stc-led-gui-single-instance` 单实例互斥量；只对已处理过 suspend 的 resume 事件动作，避免自动/用户 resume 双通知导致重复释放重开；断开重连改为 2/5/10/30 秒退避。详见 [官方对照审计](research/official-comparison-2026-12-21.md)。
+- v0.3.5 桌面再次打开直接唤回已有实例：第一实例持有 `Local\stc-led-gui-single-instance` 互斥量，并创建一个隐藏的顶层激活窗口；之后双击桌面快捷方式（或再次运行 `stc-led-gui.exe`）的进程会 `AllowSetForegroundWindow(ASFW_ANY)` 并广播注册窗口消息 `stc-led-gui-show-window-v1`，随即退出。已有实例的 WndProc 收到消息后置 `SHOW_PENDING` 并重绘，走与托盘左键相同的 `show_window`（显示 / 取消最小化 / 置前）——窗口即使正隐藏在右下角通知区域（包括 Windows 11 的 `^` 溢出区）也会直接出现，始终只有一个 `stc-led-gui` 进程。`--autostart` 的重复启动只记日志并静默退出，不弹窗。
 - 上次颜色持久化：每次“应用颜色”/预设/“关灯”都会写入 `%LOCALAPPDATA%\stc-led\state.txt`。应用启动、重连、睡眠唤醒时会自动重放保存的颜色；当前本机保存的是 `0000FF`（用户手动启动 v0.3.3 后设为蓝色）。
 - 开机自启：页面有“开机自启（登录后自动恢复上次颜色）”复选框，写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `stc-led` 值，内容为 `"<exe 路径>" --autostart`。`--autostart` 启动时窗口保持隐藏，只建立托盘并恢复颜色；点托盘图标或菜单“打开控制面板”才显示窗口。**蓝屏排查期间本机已移除该 Run 值，当前不会自动启动；等 v0.3.3 手动启动并稳定观察后再决定是否重新勾选。**
 - 睡眠唤醒：通过 `PowerRegisterSuspendResumeNotification` 注册系统挂起/恢复通知。收到 `PBT_APMSUSPEND` 时释放设备句柄；收到 `PBT_APMRESUMEAUTOMATIC` / `PBT_APMRESUMESUSPEND` 后，**仅当确实处于 suspended 状态**才等待 **15000 ms**（官方默认 ResumeDelay），重新 `open_device` + `probe_with_open`，成功后重放最后一次用户应用的颜色。**没有周期健康探测或 keepalive**；断开后按 2/5/10/30 秒退避重连（连接成功前不会持续写颜色帧）。启动日志确认 `power_notification=true; tray=true`。真实睡眠/唤醒还需要你实际合盖或睡眠一次确认。
@@ -274,7 +275,10 @@ powershell -ExecutionPolicy Bypass -File C:\code\maxsun-fan-led\tools\Diagnose-S
 | 文件 | 作用 |
 |---|---|
 | [bin/stc-led.exe](bin/stc-led.exe) | **Rust 版**自制灯控 CLI（主实现，已编译，64 位） |
-| [bin/stc-led-gui.exe](bin/stc-led-gui.exe) | **v0.3.4** GUI：官方时序对齐、单实例、唤醒 15s、重连退避（已更新，当前未运行） |
+| [bin/stc-led-gui.exe](bin/stc-led-gui.exe) | **v0.3.5** GUI：桌面再次打开直接唤回托盘实例、官方时序对齐、单实例、唤醒 15s、重连退避 |
+| [scripts/release.py](scripts/release.py) | **唯一打包/发版入口**：`build` 测试 + release 构建 + 原子刷新 bin 桌面副本 + dist 版本包；`release X.Y.Z` 更新版本号、提交、tag、推送并发布 GitHub Release |
+| [.dsh/skills/stc-led-release/SKILL.md](.dsh/skills/stc-led-release/SKILL.md) | 打包/发版 skill（参考 communicator 的 lanlink-release）：产物来源、命令、失败续跑、发布后核对 |
+| [packaging/windows/README.md](packaging/windows/README.md) | 发行包内的 README 模板（`{{VERSION}}` 由 release.py 填入） |
 | [rust/src/main.rs](rust/src/main.rs) | Rust 源码（协议、Win32 FFI、单元测试、安全边界注释） |
 | [rust/src/gui.rs](rust/src/gui.rs) | GUI 页面、系统托盘、睡眠唤醒重连 |
 | [rust/src/lib.rs](rust/src/lib.rs) | 让 GUI 复用 CLI 的设备/协议库 |
